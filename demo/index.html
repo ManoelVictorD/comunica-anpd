@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>comunica-anpd — Demonstração (dados fictícios)</title>
+<meta name="description" content="Demonstração estática do comunica-anpd: calculadora de prazo de 3 dias úteis, checklist dos 12 itens do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, comunicação à ANPD e modelo ao titular — tudo com dados fictícios, sem backend.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="faixa-demo" role="note">
+  <p><strong>MODO DEMONSTRAÇÃO</strong> — todos os dados desta página são <strong>fictícios</strong>. Nada é enviado, nada é salvo, não há backend: a calculadora roda no seu navegador e o incidente de exemplo já vem preenchido.</p>
+</div>
+
+<header class="topo">
+  <div class="topo-interno">
+    <div class="marca">
+      <span class="marca-selo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 3v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      </span>
+      <div>
+        <h1>comunica-anpd <span class="selo-demo">DEMO</span></h1>
+        <p>Comunicação de incidente à ANPD — LGPD art. 48</p>
+      </div>
+    </div>
+    <nav class="topo-links" aria-label="Links úteis">
+      <a href="https://github.com/ManoelVictorD/comunica-anpd" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/ManoelVictorD/comunica-anpd#readme" target="_blank" rel="noopener">Como rodar localmente</a>
+    </nav>
+  </div>
+</header>
+
+<main class="conteudo">
+  <section class="hero" aria-labelledby="hero-titulo">
+    <div class="hero-texto">
+      <h2 id="hero-titulo">O incidente aconteceu. O relógio já está correndo.</h2>
+      <p>A LGPD (art. 48) e a Resolução CD/ANPD nº 15/2024 exigem comunicar à ANPD — e aos titulares — o incidente que possa causar risco ou dano relevante, em <strong>3 dias úteis</strong> contados do conhecimento (6 para agente de pequeno porte). Nesta demonstração você testa a calculadora de prazo com os feriados nacionais, vê um incidente de exemplo com o checklist dos 12 itens obrigatórios e lê os textos prontos da comunicação à ANPD e ao titular — tudo com dados fictícios.</p>
+      <ul class="hero-lista">
+        <li><strong>Prazo certo</strong> — dias úteis, feriados nacionais e ponto facultativo tratados</li>
+        <li><strong>Checklist oficial</strong> — os 12 itens do art. 6º, § 2º, da Res. 15/2024</li>
+        <li><strong>Texto pronto</strong> — comunicação à ANPD e modelo ao titular em linguagem simples</li>
+        <li><strong>Prova guardada</strong> — evidências com SHA-256 e trilha de auditoria com cadeia de hash</li>
+      </ul>
+    </div>
+    <div class="hero-cartao" aria-labelledby="prazo-titulo">
+      <h3 id="prazo-titulo">Calcular o prazo</h3>
+      <form id="form-prazo" novalidate>
+        <div class="campo">
+          <label for="prazo-data">Data do conhecimento do incidente <span class="obrigatorio">*</span></label>
+          <input id="prazo-data" type="date" required>
+        </div>
+        <label class="check-linha"><input id="prazo-pequeno" type="checkbox"> Agente de pequeno porte (prazo de 6 dias úteis)</label>
+        <button class="botao primario" type="submit" id="botao-prazo">Calcular prazo</button>
+      </form>
+      <div class="resultado-prazo" id="resultado-prazo" hidden></div>
+    </div>
+  </section>
+
+  <div class="abas" role="tablist" aria-label="Ações">
+    <button class="aba ativa" id="aba-novo" role="tab" aria-selected="true" aria-controls="painel-novo" data-aba="novo">Novo incidente</button>
+    <button class="aba" id="aba-incidentes" role="tab" aria-selected="false" aria-controls="painel-incidentes" data-aba="incidentes">Incidentes</button>
+    <button class="aba" id="aba-auditoria" role="tab" aria-selected="false" aria-controls="painel-auditoria" data-aba="auditoria">Auditoria</button>
+  </div>
+
+  <section class="painel-aba ativo" id="painel-novo" role="tabpanel" aria-labelledby="aba-novo">
+    <p class="aviso-demo"><strong>Formulário desativado na demonstração.</strong> Os campos abaixo já vêm preenchidos com o incidente de exemplo (empresa fictícia) e não podem ser editados aqui — nada é enviado e nada é salvo. Para registrar um incidente de verdade, rode o projeto localmente (veja o README no GitHub).</p>
+    <form id="form-incidente" novalidate>
+      <fieldset>
+        <legend>O incidente</legend>
+        <div class="campo">
+          <label for="campo-titulo">Título do incidente <span class="obrigatorio">*</span></label>
+          <input id="campo-titulo" type="text" maxlength="200" value="Acesso não autorizado ao CRM de vendas" disabled>
+        </div>
+        <div class="grade-duas">
+          <div class="campo">
+            <label for="campo-tipo">Tipo <span class="obrigatorio">*</span></label>
+            <select id="campo-tipo" disabled>
+              <option value="acesso_nao_autorizado" selected>Acesso não autorizado</option>
+              <option value="vazamento">Vazamento / exposição de dados</option>
+              <option value="ransomware">Ransomware / sequestro de dados</option>
+              <option value="perda_roubo_dispositivo">Perda ou roubo de dispositivo/mídia</option>
+              <option value="indisponibilidade">Indisponibilidade / destruição de dados</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="campo-conhecimento">Data do conhecimento <span class="obrigatorio">*</span></label>
+            <input id="campo-conhecimento" type="date" value="2026-12-09" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-ocorrencia">Data da ocorrência (se conhecida)</label>
+            <input id="campo-ocorrencia" type="date" value="2026-12-08" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-causa">Causa principal (se identificada)</label>
+            <input id="campo-causa" type="text" maxlength="5000" value="Credencial de atendimento obtida por phishing e reutilizada sem MFA" disabled>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="campo-descricao">Descrição do incidente <span class="obrigatorio">*</span></label>
+          <textarea id="campo-descricao" rows="4" maxlength="10000" disabled>Na manhã de 09/12/2026, a equipe de segurança identificou acessos ao CRM de vendas com uma credencial de atendimento obtida por phishing. O acesso permitiu a consulta de cadastros de clientes. A credencial foi bloqueada no mesmo dia e as sessões ativas foram encerradas.</textarea>
+          <p class="campo-ajuda">Dados fictícios — nenhuma pessoa real, nenhuma empresa real.</p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Dados e titulares afetados</legend>
+        <p class="campo-ajuda">Marque as categorias de dados afetados. Os números são aproximados — o que a ANPD pede é a ordem de grandeza, não a lista de pessoas.</p>
+        <div class="categorias" id="campo-categorias"></div>
+        <div class="grade-cinco">
+          <div class="campo">
+            <label for="campo-titulares">Titulares afetados</label>
+            <input id="campo-titulares" type="number" min="0" max="1000000000" value="1250" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-criancas">Crianças</label>
+            <input id="campo-criancas" type="number" min="0" max="1000000000" value="0" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-adolescentes">Adolescentes</label>
+            <input id="campo-adolescentes" type="number" min="0" max="1000000000" value="12" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-idosos">Idosos</label>
+            <input id="campo-idosos" type="number" min="0" max="1000000000" value="87" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-total">Total nas atividades afetadas</label>
+            <input id="campo-total" type="number" min="0" max="1000000000" value="4800" disabled>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="campo-risco">Avaliação de risco relevante (art. 5º)</label>
+          <select id="campo-risco" disabled>
+            <option value="">Não avaliada ainda</option>
+            <option value="sim" selected>Sim — comunicação obrigatória</option>
+            <option value="nao">Não — critérios do art. 5º não caracterizados</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Medidas, riscos e mitigação</legend>
+        <div class="campo">
+          <label for="campo-medidas-antes">Medidas de segurança adotadas antes do incidente</label>
+          <textarea id="campo-medidas-antes" rows="3" maxlength="10000" disabled>MFA ativo para administradores; senhas com expiração de 90 dias; backup diário; antivírus gerenciado.</textarea>
+        </div>
+        <div class="campo">
+          <label for="campo-medidas-depois">Medidas adotadas depois do incidente</label>
+          <textarea id="campo-medidas-depois" rows="3" maxlength="10000" disabled>Credencial comprometida bloqueada; sessões ativas encerradas; MFA estendido a todos os atendentes; varredura dos acessos dos últimos 30 dias.</textarea>
+        </div>
+        <div class="campo">
+          <label for="campo-riscos">Riscos e possíveis impactos aos titulares</label>
+          <textarea id="campo-riscos" rows="3" maxlength="10000" disabled>Risco de fraude com os dados cadastrais e financeiros consultados e de abordagem dos titulares com engenharia social.</textarea>
+        </div>
+        <div class="campo">
+          <label for="campo-mitigacao">Medidas para reverter ou mitigar os efeitos</label>
+          <textarea id="campo-mitigacao" rows="3" maxlength="10000" disabled>Notificação aos titulares afetados; orientação para troca de senhas e monitoramento de extratos; canal de atendimento dedicado.</textarea>
+        </div>
+        <div class="campo">
+          <label for="campo-demora">Motivo da demora (só se o prazo já venceu)</label>
+          <textarea id="campo-demora" rows="2" maxlength="5000" disabled></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Controlador, encarregado e operador</legend>
+        <div class="grade-duas">
+          <div class="campo">
+            <label for="campo-controlador">Controlador (empresa) <span class="obrigatorio">*</span></label>
+            <input id="campo-controlador" type="text" maxlength="200" value="Exemplo Fictício Comércio Ltda." disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-cnpj">CNPJ do controlador</label>
+            <input id="campo-cnpj" type="text" maxlength="18" value="00.000.000/0001-91" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-email-controlador">E-mail do controlador</label>
+            <input id="campo-email-controlador" type="email" maxlength="254" value="contato@exemplo-ficticio.com.br" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-tel-controlador">Telefone do controlador</label>
+            <input id="campo-tel-controlador" type="text" maxlength="40" value="(31) 3333-3333" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-encarregado">Encarregado (DPO) <span class="obrigatorio">*</span></label>
+            <input id="campo-encarregado" type="text" maxlength="200" value="Maria Exemplo" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-email-encarregado">E-mail do encarregado <span class="obrigatorio">*</span></label>
+            <input id="campo-email-encarregado" type="email" maxlength="254" value="dpo@exemplo-ficticio.com.br" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-tel-encarregado">Telefone do encarregado</label>
+            <input id="campo-tel-encarregado" type="text" maxlength="40" value="(31) 99999-0000" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-operador">Operador (se houver)</label>
+            <input id="campo-operador" type="text" maxlength="200" value="" disabled>
+          </div>
+          <div class="campo">
+            <label for="campo-cnpj-operador">CNPJ do operador</label>
+            <input id="campo-cnpj-operador" type="text" maxlength="18" value="" disabled>
+          </div>
+        </div>
+        <label class="check-linha"><input id="campo-pequeno" type="checkbox" disabled> Agente de pequeno porte (prazo de 6 dias úteis)</label>
+      </fieldset>
+
+      <div class="acoes">
+        <button class="botao primario" type="submit" id="botao-criar" disabled>Registrar incidente</button>
+        <p class="aviso">Demonstração estática: o botão está desativado porque não há servidor — nenhum dado sai desta página.</p>
+      </div>
+      <div class="resultado" id="resultado-incidente" hidden></div>
+    </form>
+  </section>
+
+  <section class="painel-aba" id="painel-incidentes" role="tabpanel" aria-labelledby="aba-incidentes" hidden>
+    <p class="aviso-demo"><strong>Incidente de exemplo (fictício).</strong> Clique em “Ver” para abrir o detalhe com o checklist dos 12 itens, as comunicações geradas e as evidências.</p>
+    <div class="acoes-linha">
+      <button class="botao secundario pequeno" type="button" id="botao-atualizar-incidentes">Atualizar lista</button>
+    </div>
+    <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead>
+          <tr><th>Protocolo</th><th>Título</th><th>Conhecimento</th><th>Prazo</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="tabela-incidentes">
+          <tr><td colspan="6">Carregando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="detalhe-incidente" hidden></div>
+  </section>
+
+  <section class="painel-aba" id="painel-auditoria" role="tabpanel" aria-labelledby="aba-auditoria" hidden>
+    <div class="auditoria-topo">
+      <h2>Trilha de auditoria</h2>
+      <div class="acoes-linha">
+        <button class="botao secundario pequeno" type="button" id="botao-verificar-cadeia">Verificar cadeia de hash</button>
+        <button class="botao secundario pequeno" type="button" id="botao-atualizar-auditoria">Atualizar</button>
+      </div>
+    </div>
+    <p class="auditoria-descricao">Cada criação, alteração, transição e evidência fica registrada aqui, só de acréscimo, com cadeia de hash SHA-256 — qualquer alteração na trilha quebra a cadeia. O registro do incidente deve ser mantido por pelo menos 5 anos (Res. CD/ANPD nº 15/2024). Nesta demonstração a trilha é fictícia e a verificação é simulada.</p>
+    <p class="resultado" id="resultado-cadeia" hidden></p>
+    <div class="tabela-rolagem">
+      <table class="tabela">
+        <thead>
+          <tr><th>Data</th><th>Ação</th><th>Detalhe</th><th>Hash</th></tr>
+        </thead>
+        <tbody id="tabela-auditoria">
+          <tr><td colspan="4">Carregando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="limites" aria-labelledby="limites-titulo">
+    <h2 id="limites-titulo">Limites honestos desta v1</h2>
+    <ul>
+      <li><strong>Demonstração estática.</strong> Esta página não tem backend: a calculadora roda no navegador e o incidente é um exemplo fictício. Para registrar incidentes de verdade, rode o projeto localmente — os dados ficam no SQLite do seu servidor.</li>
+      <li><strong>Não protocola nada.</strong> O envio à ANPD é feito pelo encarregado no formulário eletrônico oficial, por peticionamento no SEI. Esta ferramenta prepara o conteúdo — o protocolo é do encarregado.</li>
+      <li><strong>Não é parecer jurídico.</strong> O checklist segue o art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, mas cada caso concreto precisa do encarregado e, se necessário, de advogado.</li>
+      <li><strong>Feriados nacionais.</strong> O cálculo usa os feriados nacionais (fixos e móveis) e o Corpus Christi como ponto facultativo. Feriados estaduais/municipais entram como dias extras na API.</li>
+      <li><strong>Sem autenticação embutida.</strong> A API é feita para rodar na sua rede ou atrás de um proxy com chave de API. Não exponha na internet sem isso.</li>
+      <li><strong>Dados locais.</strong> No modo local, tudo fica no SQLite do servidor. Faça backup do diretório <code>data/</code> — o registro deve ser mantido por pelo menos 5 anos.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="rodape">
+  <p><strong>comunica-anpd</strong> · Comunicação de incidente à ANPD — LGPD art. 48, Res. CD/ANPD nº 15/2024 · MIT · Demonstração com dados fictícios — nada é enviado, nada é salvo.</p>
+  <p>Em 2026 a ANPD já recebeu 971 avisos de incidente, contra 395 em 2025. O prazo de 3 dias úteis não espera ninguém.</p>
+</footer>
+
+<script type="module" src="demo.js"></script>
+</body>
+</html>

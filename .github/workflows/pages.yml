@@ -1,0 +1,77 @@
+# Deploy no GitHub Pages — demonstração estática (`demo/`) do painel.
+#
+# A demo não tem backend: é HTML/CSS/JS puro, com o incidente de
+# exemplo (dados fictícios) e a calculadora de prazo rodando no
+# navegador. O artefato publicado é o diretório `demo/` — sem build.
+# Antes de publicar, os testes rodam (eles comparam a lógica da demo
+# com o domínio real, data a data e texto a texto) e o build da API é
+# validado, para a demo nunca sair do ar com o código quebrado.
+#
+# Todas as Actions de terceiros são fixadas por SHA (baseline A17).
+# SHAs verificados na API do GitHub em 2026-12-10:
+# - actions/configure-pages@v5 -> 983d7736d9b0ae728b81ab479565c72886d7745b
+# - actions/upload-pages-artifact@v3 -> 56afc609e74202658d3ffba0e8f6dda462b719fa
+# - actions/deploy-pages@v4 -> d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24.22.3
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # A demo só publica se os testes passarem — inclusive os que
+      # comparam a lógica da demo com o domínio real (tests/demo.test.ts).
+      - name: Testes (Vitest)
+        run: npm test
+
+      - name: Build da API (valida o TypeScript)
+        run: npm run build
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Enviar artefato (demo estática)
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: demo
+
+  deploy:
+    # `pages: write` e `id-token: write` vivem SÓ neste job (o único que
+    # publica): no nível do workflow o zizmor acusa excessive-permissions.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

@@ -20,6 +20,12 @@ workflows:
     '.github/workflows/dependency-review.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'actions/dependency-review-action@3c4e3dcb1aa7874d2c16be7d79418e9b7efd6261'
+    '.github/workflows/pages.yml':
+        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020'
+        - 'actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b'
+        - 'actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa'
+        - 'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
     '.github/workflows/scorecard.yml':
         - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
         - 'ossf/scorecard-action@05b42c624433fc40578a4040d5cf5e36ddca8cde'
@@ -30,6 +36,37 @@ dependencies:
         commit: 'sha1-11d5960a326750d5838078e36cf38b85af677262'
         owner_id: 44036562
         repo_id: 197814629
+    # Entradas do Deploy Pages (2026-12-10): SHAs e repo_ids conferidos
+    # ao vivo na API do GitHub; refs conferidas no lockfile do
+    # exclusao-simples, verificado em 2026-12-08.
+    'actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b':
+        ref: 'v5'
+        commit: 'sha1-983d7736d9b0ae728b81ab479565c72886d7745b'
+        owner_id: 44036562
+        repo_id: 513659658
+    'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e':
+        ref: 'v4'
+        commit: 'sha1-d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
+        owner_id: 44036562
+        repo_id: 438112499
+    # A mesma ação referenciada pela tag major (@v4) no action.yml do
+    # upload-pages-artifact: o grafo do lockfile casa a aresta pela ref
+    # usada, então a entrada pela tag é necessária além da entrada pelo SHA.
+    'actions/upload-artifact@v4':
+        ref: 'v4'
+        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+        owner_id: 44036562
+        repo_id: 192625955
+    'actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa':
+        ref: 'v3'
+        commit: 'sha1-56afc609e74202658d3ffba0e8f6dda462b719fa'
+        owner_id: 44036562
+        repo_id: 496012378
+        uses:
+            # A aresta é registrada com a ref EXATA do action.yml da ação
+            # (upload-pages-artifact usa actions/upload-artifact@v4) — com
+            # SHA o `gh actions-lock --verify` reclama de lockfile incompleto.
+            - 'actions/upload-artifact@v4'
     'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020':
         ref: 'v4.4.0'
         commit: 'sha1-49933ea5288caeca8642d1e84afbd3f7d6820020'

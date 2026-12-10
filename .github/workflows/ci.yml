@@ -129,6 +129,33 @@ jobs:
           advanced-security: false
           online-audits: false
 
+  console-check-demo:
+    name: Console silencioso na demo (A39)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.22.3"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # O Chrome vem pré-instalado no runner (ubuntu-latest). O script usa
+      # o Playwright (playwright-core, devDependency) com esse binário —
+      # nenhum navegador é baixado no CI.
+      - name: Confirmar Chrome pré-instalado no runner
+        run: |
+          command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner"; exit 1; }
+      # O script sobe o servidor estático da demo sozinho e falha (exit 1)
+      # com a lista completa se houver qualquer mensagem no console — log,
+      # info, warning ou error — durante o carregamento + a navegação pelas
+      # abas + a calculadora + o detalhe do exemplo + as comunicações.
+      - name: Console silencioso na demo (A39)
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: npm run console-check:demo
+
   trivy:
     name: Trivy (filesystem + imagem Docker)
     runs-on: ubuntu-latest

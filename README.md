@@ -48,6 +48,16 @@ npm run openapi   # regenera openapi.json
 npm run console-check  # verifica o console do painel (regra 24 / A39)
 ```
 
+## Demonstração (GitHub Pages)
+
+Sem instalar nada, dá para testar o painel na demonstração estática:
+
+**https://manoelvictord.github.io/comunica-anpd/**
+
+É a mesma identidade visual do painel local, mas sem backend: a calculadora de prazo roda no navegador e o incidente já vem preenchido com um exemplo fictício (empresa, encarregado e titulares inventados), com o checklist dos 12 itens, as comunicações geradas e a trilha de auditoria. Nada é enviado, nada é salvo — o formulário está desativado na demo. Para registrar um incidente de verdade, rode o projeto localmente (acima).
+
+A lógica da demo é um porte fiel do `src/domain/` — os testes em `tests/demo.test.ts` comparam prazo, checklist e textos com o domínio real, data a data e texto a texto.
+
 ## API (v1)
 
 | Método | Rota | O quê |
