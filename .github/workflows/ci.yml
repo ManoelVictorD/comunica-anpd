@@ -7,7 +7,7 @@
 #   actions/setup-node@v4                    49933ea5288caeca8642d1e84afbd3f7d6820020
 #   actions/upload-artifact@v4               ea165f8d65b6e75b540449e92b4886f43607fa02
 #   github/codeql-action@v4                  915412ff23e8b7659517e607487dbeae018f2934
-#   gitleaks/gitleaks-action@v2.3.9          ff98106e4c7b2bc287b24eaf42907196329070c7
+#   gitleaks/gitleaks-action@v3          e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
 #   aquasecurity/trivy-action@0.36.0         ed142fd0673e97e23eac54620cfb913e5ce36c25
 name: CI
 
@@ -53,7 +53,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
