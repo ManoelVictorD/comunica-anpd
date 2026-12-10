@@ -67,8 +67,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      # pipx (não pip): o check Pinned-Dependencies do Scorecard exige
+      # hash para `pip install`; o `pipx install` com versão fixada é o
+      # padrão do programa (entrega-verificada, pulso-financeiro,
+      # enchente-avisa) e o Scorecard aceita. Corrige o alerta #4
+      # (PinnedDependenciesID) da auditoria dupla de 10/12/2026.
       - name: Instalar Semgrep (versão fixada)
-        run: pip install --no-cache-dir semgrep==1.188.0
+        run: pipx install semgrep==1.188.0
       - name: Rodar Semgrep (bloqueante em qualquer achado)
         # --config auto exige métricas ligadas (sem --metrics=off).
         run: semgrep --config auto --error --sarif --output semgrep.sarif .
@@ -203,3 +208,4 @@ jobs:
         with:
           sarif_file: trivy-image.sarif
           category: trivy-image
+
