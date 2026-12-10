@@ -37,6 +37,10 @@ updates:
       day: monday
       time: "07:00"
       timezone: America/Sao_Paulo
+    # Cooldown: igual aos demais ecossistemas — esperar 7 dias antes de
+    # propor uma imagem recém-publicada (exigido pelo Semgrep).
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - dependencies

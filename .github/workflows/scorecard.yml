@@ -3,10 +3,11 @@
 # os resultados como SARIF. Se este workflow falhar de forma
 # persistente por limitação do repositório (e não por achado real),
 # o motivo fica registrado no THREAT-MODEL.md e o workflow é removido.
-# Permissões no nível do job (não no topo do workflow): o Scorecard
-# precisa de security-events: write para enviar o SARIF ao code
-# scanning, mas o token do job só vale para este job — menor
-# privilégio (A23) e sem permissão ampla no topo do workflow.
+# Permissões restritivas no topo do workflow (o Scorecard exige um
+# bloco `permissions` de topo — A18) e as permissões de escrita que o
+# job precisa declaradas só no job (menor privilégio, A23). O
+# security-events: write existe porque o Scorecard precisa enviar o
+# SARIF ao code scanning; sem ele o job não funciona.
 name: Scorecard
 
 on:
@@ -14,6 +15,9 @@ on:
     branches: [main]
   schedule:
     - cron: "0 6 * * 1" # segundas, 06:00 UTC
+
+permissions:
+  contents: read
 
 jobs:
   analysis:

@@ -54,7 +54,7 @@ histórico de fuzzing/badge CII):
 | Maintained | Repositório criado em 10/12/2026 — sem histórico de manutenção ainda | Acompanhar: o check passa com atividade contínua |
 | CodeReview | Sem PR revisado ainda (o push inicial foi direto) | As próximas mudanças entram por PR com review |
 | Pinned-Dependencies (pip) | `pip install semgrep==1.188.0` no CI sem hash | Versão fixada; fixar o hash exigiria hashear toda a árvore transitiva do Semgrep — inviável sem lock de pip; o Semgrep roda em runner descartável, sem segredo além do GITHUB_TOKEN com permissões mínimas. Reavaliar se o Scorecard passar a aceitar version pin |
-| Token-Permissions | `security-events: write` necessário para o upload do SARIF | Permissões movidas do topo do workflow para o nível do job (10/12/2026) — reavaliar no próximo run do Scorecard |
+| Token-Permissions | `security-events: write` necessário para o upload do SARIF | Topo do workflow restritivo (`contents: read`) e as escritas só no job (10/12/2026) — reavaliar no próximo run do Scorecard |
 
 ## Riscos residuais (aceitos conscientemente)
 
