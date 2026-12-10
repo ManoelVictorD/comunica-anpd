@@ -38,7 +38,7 @@
 | T17 | Clickjacking / XSS no painel | CSP restritiva por **header** (`default-src 'self'`, `frame-ancestors 'none'`, sem `unsafe-inline`), `X-Frame-Options: DENY`, `nosniff` (A7/A39) | Teste de headers + console-check: 0 mensagens |
 | T18 | Exposição pública sem controle de acesso | **Sem auth embutida por desenho**: documentado no README/SECURITY; o deploy correto é atrás de reverse proxy com chave de API | Documentação (ver "Riscos residuais") |
 | T19 | Pacote recém-publicado malicioso/instável na resolução | `.npmrc` com `min-release-age = 7` (Semgrep supply-chain) + cooldown de 7 dias no Dependabot | Correção do CI em 10/12/2026: o job Semgrep falhou por falta da chave; adicionada e re-verificada |
-| T20 | Imagem base do Docker trocada por tag mutável | Imagem base fixada por digest (`node:24.22.3-alpine@sha256:116b…`) + Dependabot docker para manter o digest atualizado | Correção do Scorecard em 10/12/2026; digest conferido no registry Docker Hub |
+| T20 | Imagem base do Docker trocada por tag mutável | Imagem base fixada por digest (`node:24.24.0-alpine@sha256:0b01…`) + Dependabot docker para manter o digest atualizado | Correção do Scorecard em 10/12/2026; digest conferido no registry Docker Hub |
 
 ## Achados do Scorecard (A18 — P2, melhoria, não bloqueia deploy)
 
@@ -70,3 +70,9 @@ histórico de fuzzing/badge CII):
 - Validade jurídica da comunicação em cada caso concreto (o projeto entrega o checklist e o texto; a adequação legal é do encarregado/advogado).
 - O formulário eletrônico oficial da ANPD e o SEI (sistemas de terceiros).
 
+## Histórico de auditoria
+
+| Data | O quê | Resultado |
+| ---- | ----- | --------- |
+| 2026-12-10 | Auditoria dupla pós-publicação (frente 1): Semgrep via pipx — alerta PinnedDependencies #4 | Alerta #4 fecha no próximo run do Scorecard; CI verde no HEAD a5e3e2f (run 48531393572) |
+| 2026-12-10 | Baseline v2.7 (A32): Node 24.22.3 → 24.24.0 (release de segurança de 09/dez/2026, 17 CVEs) — `engines`, CI (`setup-node`), pages.yml e Dockerfile (`node:24.24.0-alpine`, digest verificado via registry Docker Hub) | CI re-verificado verde no novo HEAD |
