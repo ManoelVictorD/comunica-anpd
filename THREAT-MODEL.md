@@ -37,6 +37,24 @@
 | T16 | Código vulnerável (SAST) | Semgrep (`--config auto --error`) + CodeQL (`security-extended`) no CI, SARIF no GitHub | CI bloqueante |
 | T17 | Clickjacking / XSS no painel | CSP restritiva por **header** (`default-src 'self'`, `frame-ancestors 'none'`, sem `unsafe-inline`), `X-Frame-Options: DENY`, `nosniff` (A7/A39) | Teste de headers + console-check: 0 mensagens |
 | T18 | Exposição pública sem controle de acesso | **Sem auth embutida por desenho**: documentado no README/SECURITY; o deploy correto é atrás de reverse proxy com chave de API | Documentação (ver "Riscos residuais") |
+| T19 | Pacote recém-publicado malicioso/instável na resolução | `.npmrc` com `min-release-age = 7` (Semgrep supply-chain) + cooldown de 7 dias no Dependabot | Correção do CI em 10/12/2026: o job Semgrep falhou por falta da chave; adicionada e re-verificada |
+| T20 | Imagem base do Docker trocada por tag mutável | Imagem base fixada por digest (`node:24.22.3-alpine@sha256:116b…`) + Dependabot docker para manter o digest atualizado | Correção do Scorecard em 10/12/2026; digest conferido no registry Docker Hub |
+
+## Achados do Scorecard (A18 — P2, melhoria, não bloqueia deploy)
+
+Itens do OSSF Scorecard em aberto no code scanning, acompanhados aqui
+— a pontuação é acompanhada e sobe com as correções acima. Os 4
+primeiros são os mesmos que o pdf-assina carrega (repo novo, sem
+histórico de fuzzing/badge CII):
+
+| Check | Motivo | Plano |
+| ----- | ------ | ----- |
+| Fuzzing | Sem fuzzing configurado | Avaliar OSS-Fuzz quando o projeto tiver parser próprio de entrada (hoje a entrada é JSON validado por Zod) |
+| CIIBestPractices | Sem selo CII Best Practices | Solicitar o selo quando o projeto estabilizar (v1.x) |
+| Maintained | Repositório criado em 10/12/2026 — sem histórico de manutenção ainda | Acompanhar: o check passa com atividade contínua |
+| CodeReview | Sem PR revisado ainda (o push inicial foi direto) | As próximas mudanças entram por PR com review |
+| Pinned-Dependencies (pip) | `pip install semgrep==1.188.0` no CI sem hash | Versão fixada; fixar o hash exigiria hashear toda a árvore transitiva do Semgrep — inviável sem lock de pip; o Semgrep roda em runner descartável, sem segredo além do GITHUB_TOKEN com permissões mínimas. Reavaliar se o Scorecard passar a aceitar version pin |
+| Token-Permissions | `security-events: write` necessário para o upload do SARIF | Permissões movidas do topo do workflow para o nível do job (10/12/2026) — reavaliar no próximo run do Scorecard |
 
 ## Riscos residuais (aceitos conscientemente)
 

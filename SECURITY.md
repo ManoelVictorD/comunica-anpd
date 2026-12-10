@@ -2,9 +2,15 @@
 
 ## Como reportar uma vulnerabilidade
 
-Abra uma issue no GitHub com o título `[SECURITY]` e a descrição do problema,
-ou escreva para o mantenedor pelo canal do repositório. **Não** publique a
-vulnerabilidade antes de ela ser corrigida.
+**Não abra issue pública** para vulnerabilidade de segurança.
+
+Abra um **Security Advisory privado** na aba **Security** deste
+repositório — https://github.com/ManoelVictorD/comunica-anpd/security
+(Advisories → New draft security advisory) — com:
+
+- o que você encontrou e onde (endpoint, arquivo, versão);
+- como reproduzir (passo a passo, sem dados reais de ninguém);
+- o impacto que você estima.
 
 Prazo de resposta: até **7 dias úteis** para o primeiro retorno; correção de
 falha crítica em até **30 dias**.

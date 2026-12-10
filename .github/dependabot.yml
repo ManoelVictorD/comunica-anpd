@@ -1,5 +1,7 @@
-# Dependabot — atualizações semanais de dependências npm e de
-# GitHub Actions. PRs passam pelo dependency-review (bloqueante).
+# Dependabot — atualizações semanais de dependências npm, de
+# GitHub Actions e da imagem Docker. PRs passam pelo dependency-review
+# (bloqueante). O ecossistema docker existe para manter o digest da
+# imagem base do Dockerfile atualizado (Scorecard Pinned-Dependencies).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -25,6 +27,16 @@ updates:
       timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
     labels:
       - dependencies

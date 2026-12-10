@@ -4,7 +4,11 @@
 # Docker Hub) e roda só com o necessário, como usuário não-root.
 # Nenhum segredo vai para a imagem: a API não usa chave de ninguém —
 # os dados ficam no SQLite local.
-FROM node:24.22.3-alpine AS build
+# A imagem base é fixada por digest (Scorecard Pinned-Dependencies):
+# node:24.22.3-alpine = sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+# (manifest list, verificado em 10/12/2026 via registry Docker Hub).
+# O Dependabot (ecossistema docker) mantém o digest atualizado.
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
 
 WORKDIR /app
 # Ferramentas de build nativo (better-sqlite3) — só nesta etapa.
@@ -16,7 +20,7 @@ COPY src ./src
 COPY scripts ./scripts
 RUN npm run build
 
-FROM node:24.22.3-alpine AS runtime
+FROM node:24.22.3-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
