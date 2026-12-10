@@ -1,0 +1,1120 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "comunica-anpd — API de comunicação de incidente à ANPD",
+    "description": "Monta a comunicação de incidente de segurança à ANPD (LGPD art. 48, Resolução CD/ANPD nº 15/2024): campos obrigatórios, prazo de 3 dias úteis com feriados nacionais, modelo de comunicação ao titular e registro de evidências com hash. Tudo local, sem envio de dados.",
+    "version": "1.0.0",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "components": {
+    "schemas": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "summary": "Especificação OpenAPI desta API",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "Especificação OpenAPI 3.1",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Especificação OpenAPI 3.1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feriados": {
+      "get": {
+        "summary": "Feriados nacionais de um ano",
+        "tags": [
+          "prazo"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100
+            },
+            "in": "query",
+            "name": "ano",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de feriados nacionais",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Lista de feriados nacionais"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prazo": {
+      "post": {
+        "summary": "Calcula o prazo de comunicação (3 ou 6 dias úteis)",
+        "tags": [
+          "prazo"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dataConhecimento"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "dataConhecimento": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "pequenoPorte": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Agente de pequeno porte: 6 dias úteis."
+                  },
+                  "feriadosExtras": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Dias extras não úteis (ex.: feriado municipal)."
+                  },
+                  "feriadosExcluidos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Feriados nacionais a desconsiderar (ex.: Corpus Christi)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Prazo calculado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "dataConhecimento": {
+                      "type": "string"
+                    },
+                    "diasUteis": {
+                      "type": "integer"
+                    },
+                    "dataLimite": {
+                      "type": "string"
+                    },
+                    "dataLimiteComplementacao": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "dentro_do_prazo",
+                        "vence_hoje",
+                        "vencido"
+                      ]
+                    },
+                    "diasRestantes": {
+                      "type": "integer"
+                    },
+                    "feriadosNoIntervalo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "finsDeSemanaPulados": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/risco/avaliar": {
+      "post": {
+        "summary": "Avalia o risco relevante (art. 5º da Res. CD/ANPD nº 15/2024)",
+        "tags": [
+          "risco"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "afetaSignificativamente",
+                  "categoriasDados"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "afetaSignificativamente": {
+                    "type": "boolean"
+                  },
+                  "categoriasDados": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "titularesAfetados": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "titularesVulneraveis": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "largaEscala": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "dadoSobSigilo": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avaliação de risco",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Avaliação de risco"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes": {
+      "post": {
+        "summary": "Cria um incidente",
+        "tags": [
+          "incidentes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "titulo",
+                  "descricao",
+                  "tipo",
+                  "dataConhecimento",
+                  "categoriasDados",
+                  "controladorNome",
+                  "encarregadoNome",
+                  "encarregadoEmail"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "titulo": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "descricao": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "causaPrincipal": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 5000
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "acesso_nao_autorizado",
+                      "vazamento",
+                      "ransomware",
+                      "perda_roubo_dispositivo",
+                      "indisponibilidade",
+                      "outro"
+                    ]
+                  },
+                  "dataOcorrencia": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "dataConhecimento": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "categoriasDados": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  },
+                  "titularesAfetados": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "titularesCriancas": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "titularesAdolescentes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "titularesIdosos": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "totalTitularesAtividades": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "medidasAntes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "medidasDepois": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "riscosImpactos": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "medidasMitigacao": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "motivoDemora": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 5000
+                  },
+                  "controladorNome": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "controladorCnpj": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "controladorEmail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "controladorTelefone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "encarregadoNome": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "encarregadoEmail": {
+                    "type": "string"
+                  },
+                  "encarregadoTelefone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "operadorNome": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "operadorCnpj": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pequenoPorte": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "riscoRelevante": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Incidente criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Incidente criado"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Lista incidentes",
+        "tags": [
+          "incidentes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rascunho",
+                "em_analise",
+                "comunicado_anpd",
+                "comunicado_titulares",
+                "encerrado"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Lista paginada"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes/{id}": {
+      "get": {
+        "summary": "Detalhe de um incidente, com o prazo atualizado",
+        "tags": [
+          "incidentes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incidente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Incidente"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Atualiza campos de um incidente (não muda o status)",
+        "tags": [
+          "incidentes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "additionalProperties": false,
+                "properties": {
+                  "titulo": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "descricao": {
+                    "type": "string",
+                    "maxLength": 10000
+                  },
+                  "causaPrincipal": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 5000
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "acesso_nao_autorizado",
+                      "vazamento",
+                      "ransomware",
+                      "perda_roubo_dispositivo",
+                      "indisponibilidade",
+                      "outro"
+                    ]
+                  },
+                  "dataOcorrencia": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "dataConhecimento": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "categoriasDados": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  },
+                  "titularesAfetados": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "titularesCriancas": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "titularesAdolescentes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "titularesIdosos": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "totalTitularesAtividades": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "medidasAntes": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "medidasDepois": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "riscosImpactos": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "medidasMitigacao": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 10000
+                  },
+                  "motivoDemora": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 5000
+                  },
+                  "controladorNome": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "controladorCnpj": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "controladorEmail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "controladorTelefone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "encarregadoNome": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "encarregadoEmail": {
+                    "type": "string"
+                  },
+                  "encarregadoTelefone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "operadorNome": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200
+                  },
+                  "operadorCnpj": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "pequenoPorte": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "riscoRelevante": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incidente atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Incidente atualizado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes/{id}/transicao": {
+      "post": {
+        "summary": "Avança a máquina de estados do incidente",
+        "tags": [
+          "incidentes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "rascunho",
+                      "em_analise",
+                      "comunicado_anpd",
+                      "comunicado_titulares",
+                      "encerrado"
+                    ]
+                  },
+                  "protocoloAnpd": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incidente com o novo status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Incidente com o novo status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes/{id}/checklist": {
+      "get": {
+        "summary": "Checklist dos 12 itens do art. 6º, § 2º",
+        "tags": [
+          "incidentes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checklist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Checklist"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes/{id}/comunicacao-anpd": {
+      "get": {
+        "summary": "Texto da comunicação à ANPD (JSON ou texto)",
+        "tags": [
+          "incidentes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "texto"
+              ],
+              "default": "json"
+            },
+            "in": "query",
+            "name": "formato",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comunicação gerada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Comunicação gerada"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes/{id}/comunicacao-titular": {
+      "get": {
+        "summary": "Modelo de comunicação ao titular (linguagem simples, art. 9º)",
+        "tags": [
+          "incidentes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "texto"
+              ],
+              "default": "json"
+            },
+            "in": "query",
+            "name": "formato",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Modelo gerado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Modelo gerado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes/{id}/evidencias": {
+      "post": {
+        "summary": "Registra uma evidência (upload, com SHA-256)",
+        "tags": [
+          "evidencias"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Evidência registrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Evidência registrada"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Lista as evidências de um incidente (só metadados)",
+        "tags": [
+          "evidencias"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidências",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Evidências"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidentes/{id}/evidencias/{evidenciaId}/download": {
+      "get": {
+        "summary": "Baixa uma evidência registrada",
+        "tags": [
+          "evidencias"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "evidenciaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Arquivo da evidência.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Arquivo da evidência.",
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auditoria": {
+      "get": {
+        "summary": "Trilha de auditoria (só de acréscimo, com cadeia de hash)",
+        "tags": [
+          "auditoria"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "incidenteId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Registros de auditoria",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Registros de auditoria"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auditoria/verificar": {
+      "get": {
+        "summary": "Verifica a integridade da cadeia de hash da trilha",
+        "tags": [
+          "auditoria"
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado da verificação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Resultado da verificação"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000",
+      "description": "Local (padrão do docker-compose)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "prazo",
+      "description": "Cálculo do prazo em dias úteis e feriados"
+    },
+    {
+      "name": "risco",
+      "description": "Avaliação do risco relevante (art. 5º)"
+    },
+    {
+      "name": "incidentes",
+      "description": "Registro, checklist e comunicações do incidente"
+    },
+    {
+      "name": "evidencias",
+      "description": "Registro de evidências com hash"
+    },
+    {
+      "name": "auditoria",
+      "description": "Trilha de auditoria (só de acréscimo)"
+    },
+    {
+      "name": "meta",
+      "description": "Saúde e especificação"
+    }
+  ]
+}

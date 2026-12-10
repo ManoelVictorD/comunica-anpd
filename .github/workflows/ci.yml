@@ -1,0 +1,178 @@
+# CI do comunica-anpd — tudo bloqueante, actions fixadas por SHA,
+# permissões mínimas. Nada aqui é "aviso": se um job falha, o merge
+# e o deploy travam.
+#
+# SHAs resolvidos em 2026-12-09 (ver .github/workflows/actions.lock):
+#   actions/checkout@v4                      11d5960a326750d5838078e36cf38b85af677262
+#   actions/setup-node@v4                    49933ea5288caeca8642d1e84afbd3f7d6820020
+#   actions/upload-artifact@v4               ea165f8d65b6e75b540449e92b4886f43607fa02
+#   github/codeql-action@v4                  915412ff23e8b7659517e607487dbeae018f2934
+#   gitleaks/gitleaks-action@v2.3.9          ff98106e4c7b2bc287b24eaf42907196329070c7
+#   aquasecurity/trivy-action@0.36.0         ed142fd0673e97e23eac54620cfb913e5ce36c25
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: build + lint + testes + audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.22.3"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      # Auditoria de dependências — bloqueante a partir de HIGH.
+      - run: npm audit --audit-level=high
+
+  gitleaks:
+    name: segredos no histórico (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Instalar Semgrep (versão fixada)
+        run: pip install --no-cache-dir semgrep==1.188.0
+      - name: Rodar Semgrep (bloqueante em qualquer achado)
+        # --config auto exige métricas ligadas (sem --metrics=off).
+        run: semgrep --config auto --error --sarif --output semgrep.sarif .
+      - name: Enviar SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          sarif_file: semgrep.sarif
+
+  codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          languages: javascript-typescript
+          # A19 — suite estendida (não só `security`).
+          queries: security-extended
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
+
+  lockfile:
+    name: Verificar actions.lock (A34)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Instalar gh actions-lock
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verificar lockfile
+        run: gh actions-lock --verify
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  zizmor:
+    name: Zizmor (auditoria dos workflows, A34)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Auditar workflows com zizmor
+        uses: zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3 # v0.9.0
+        with:
+          inputs: .github/workflows/
+          advanced-security: false
+          online-audits: false
+
+  trivy:
+    name: Trivy (filesystem + imagem Docker)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Scan do repositório (vuln + config, HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-fs.sarif
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      - name: Build da imagem (valida o Dockerfile)
+        # Roda mesmo se o scan de filesystem falhar: os dois resultados
+        # são independentes e ambos interessam.
+        if: always()
+        run: docker build -t comunica-anpd:ci .
+      - name: Scan da imagem Docker (HIGH/CRITICAL)
+        if: always()
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: comunica-anpd:ci
+          format: sarif
+          output: trivy-image.sarif
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      - name: Enviar SARIF (filesystem)
+        if: always()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          sarif_file: trivy-fs.sarif
+          # Categoria única por upload: dois uploads da mesma tool no
+          # mesmo job sem categoria dão erro ("only one run ... allowed").
+          category: trivy-fs
+      - name: Enviar SARIF (imagem)
+        if: always()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
