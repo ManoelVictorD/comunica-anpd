@@ -29,9 +29,12 @@ async function main(): Promise<void> {
     args: ['--no-sandbox'],
   });
   const page = await browser.newPage();
-  page.on('console', (msg) => messages.push(`${msg.type()}: ${msg.text()}`));
-  page.on('pageerror', (err) => failures.push(`pageerror: ${err.message}`));
-  page.on('requestfailed', (req) => failures.push(`requestfailed: ${req.url()} (${req.failure()?.errorText ?? '?'})`));
+  // CWE-117 (passada 4, 11/12/2026): o texto do console da PÁGINA é dado
+  // não confiável impresso no log do CI — \r/\n forjam linhas no log.
+  const sanitizeLog = (s: string) => s.replace(/[\r\n]/g, ' ');
+  page.on('console', (msg) => messages.push(sanitizeLog(`${msg.type()}: ${msg.text()}`)));
+  page.on('pageerror', (err) => failures.push(sanitizeLog(`pageerror: ${err.message}`)));
+  page.on('requestfailed', (req) => failures.push(sanitizeLog(`requestfailed: ${req.url()} (${req.failure()?.errorText ?? '?'})`)));
 
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
