@@ -39,6 +39,7 @@
 | T18 | Exposição pública sem controle de acesso | **Sem auth embutida por desenho**: documentado no README/SECURITY; o deploy correto é atrás de reverse proxy com chave de API | Documentação (ver "Riscos residuais") |
 | T19 | Pacote recém-publicado malicioso/instável na resolução | `.npmrc` com `min-release-age = 7` (Semgrep supply-chain) + cooldown de 7 dias no Dependabot | Correção do CI em 10/12/2026: o job Semgrep falhou por falta da chave; adicionada e re-verificada |
 | T20 | Imagem base do Docker trocada por tag mutável | Imagem base fixada por digest (`node:24.24.0-alpine@sha256:0b01…`) + Dependabot docker para manter o digest atualizado | Correção do Scorecard em 10/12/2026; digest conferido no registry Docker Hub |
+| T21 | Intrusão/uso indevido sem detecção (A49, P2) | Canary token URL plantada em 11/12/2026 — URL: https://canarytokens.com/about/g7ihultzt2sd5m0n0uwabll4m/submit.aspx, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial) | URL neste THREAT-MODEL; alerta por e-mail se a URL for acessada |
 
 ## Achados do Scorecard (A18 — P2, melhoria, não bloqueia deploy)
 
