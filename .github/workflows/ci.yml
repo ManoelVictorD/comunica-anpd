@@ -44,6 +44,15 @@ jobs:
       - run: npm test
       # Auditoria de dependências — bloqueante a partir de HIGH.
       - run: npm audit --audit-level=high
+      # SBOM CycloneDX (baseline A25) — inventário de dependências do build.
+      - name: SBOM (CycloneDX)
+        run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
+      - name: Enviar SBOM como artefato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          retention-days: 30
 
   gitleaks:
     name: segredos no histórico (Gitleaks)
