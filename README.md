@@ -128,3 +128,9 @@ curl -X POST http://127.0.0.1:3000/api/v1/prazo \
 ## Licença
 
 MIT — ver `LICENSE`.
+
+## Canário de detecção (A49)
+
+Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/about/g7ihultzt2sd5m0n0uwabll4m/submit.aspx,
+
+Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
