@@ -134,3 +134,6 @@ MIT — ver `LICENSE`.
 Este repositório tem um canário de detecção (tripwire) plantado: https://canarytokens.com/about/g7ihultzt2sd5m0n0uwabll4m/submit.aspx,
 
 Se essa URL for acessada, um alerta é disparado para o mantenedor — é o alarme de que alguém está sondando o repositório. Não acesse a URL do canário.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
