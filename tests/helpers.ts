@@ -43,6 +43,20 @@ export async function startTestApp(overrides: Partial<AppConfig> = {}): Promise<
   };
 }
 
+/** Data civil (YYYY-MM-DD) em Brasília, deslocada de `dias` a partir de hoje. */
+export function dataRelativa(dias: number): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const valor = (tipo: string): string => partes.find((p) => p.type === tipo)?.value ?? '';
+  const base = new Date(Date.UTC(Number(valor('year')), Number(valor('month')) - 1, Number(valor('day'))));
+  base.setUTCDate(base.getUTCDate() + dias);
+  return base.toISOString().slice(0, 10);
+}
+
 /** Corpo válido mínimo para criar um incidente (art. 6º, § 2º). */
 export function incidenteValido(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -50,8 +64,10 @@ export function incidenteValido(overrides: Record<string, unknown> = {}): Record
     descricao: 'Credencial de administrador usada a partir de IP desconhecido; 1.240 registros de clientes acessados.',
     causaPrincipal: 'Credencial vazada em phishing',
     tipo: 'acesso_nao_autorizado',
-    dataOcorrencia: '2026-12-08',
-    dataConhecimento: '2026-12-09',
+    // Datas relativas a hoje: com data fixa, o prazo vence com o tempo e
+    // o motivo da demora vira obrigatório, quebrando o checklist completo.
+    dataOcorrencia: dataRelativa(-1),
+    dataConhecimento: dataRelativa(0),
     categoriasDados: ['cadastral', 'contato', 'financeiro'],
     titularesAfetados: 1240,
     titularesCriancas: 0,

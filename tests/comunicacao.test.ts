@@ -4,11 +4,13 @@ import { criarIncidente, http, multipartBody, startTestApp, type TestContext } f
 
 let ctx: TestContext;
 let incidenteId: string;
+let dataLimite: string;
 
 beforeAll(async () => {
   ctx = await startTestApp();
   const criado = await criarIncidente(ctx, { titulo: 'Comunicação e evidências' });
   incidenteId = criado.id;
+  dataLimite = criado.dataLimite;
 });
 
 afterAll(async () => {
@@ -31,8 +33,9 @@ describe('comunicação à ANPD', () => {
     expect(corpo.texto).toContain('REVERTER OU MITIGAR');
     expect(corpo.texto).toContain('MOTIVOS DA DEMORA');
     expect(corpo.texto).toContain('Resolução CD/ANPD nº 15');
-    expect(corpo.texto).toContain('INC-2026-');
-    expect(corpo.texto).toContain('14/12/2026'); // prazo de 3 dias úteis
+    expect(corpo.texto).toMatch(/INC-\d{4}-/);
+    const [ano, mes, dia] = dataLimite.split('-');
+    expect(corpo.texto).toContain(`${dia}/${mes}/${ano}`); // prazo de 3 dias úteis
   });
   it('avisa que não substitui o protocolo no SEI', async () => {
     const res = await http(ctx, 'GET', `/api/v1/incidentes/${incidenteId}/comunicacao-anpd`);
@@ -44,7 +47,7 @@ describe('comunicação à ANPD', () => {
     const res = await http(ctx, 'GET', `/api/v1/incidentes/${incidenteId}/comunicacao-anpd?formato=texto`);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('text/plain');
-    expect(res.headers.get('content-disposition')).toContain('comunicacao-anpd-INC-2026-');
+    expect(res.headers.get('content-disposition')).toMatch(/comunicacao-anpd-INC-\d{4}-/);
     expect(res.text).toContain('COMUNICAÇÃO DE INCIDENTE');
   });
   it('incidente incompleto gera o texto com aviso de itens faltando', async () => {

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { criarIncidente, http, incidenteValido, startTestApp, type TestContext } from './helpers.js';
+import { criarIncidente, dataRelativa, http, incidenteValido, startTestApp, type TestContext } from './helpers.js';
+import { calcularPrazo } from '../src/domain/prazo.js';
 
 let ctx: TestContext;
 
@@ -12,21 +13,21 @@ afterAll(async () => {
 });
 
 describe('POST /api/v1/incidentes', () => {
-  it('cria com protocolo INC-2026-0001 e prazo de 3 dias úteis', async () => {
+  it('cria com protocolo sequencial do ano e prazo de 3 dias úteis', async () => {
     const res = await http(ctx, 'POST', '/api/v1/incidentes', {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(incidenteValido()),
     });
     expect(res.status).toBe(201);
     const criado = res.json<{ protocolo: string; dataLimite: string; status: string }>();
-    expect(criado.protocolo).toBe('INC-2026-0001');
-    // Conhecimento 09/12/2026 (qua) → 10, 11, 14/12
-    expect(criado.dataLimite).toBe('2026-12-14');
+    expect(criado.protocolo).toMatch(/^INC-\d{4}-0001$/);
+    // Conhecimento hoje (fixture relativa) → limite de 3 dias úteis.
+    expect(criado.dataLimite).toBe(calcularPrazo({ dataConhecimento: dataRelativa(0) }).dataLimite);
     expect(criado.status).toBe('rascunho');
   });
   it('segundo incidente recebe o próximo protocolo', async () => {
     const criado = await criarIncidente(ctx, { titulo: 'Segundo incidente' });
-    expect(criado.protocolo).toBe('INC-2026-0002');
+    expect(criado.protocolo).toMatch(/^INC-\d{4}-0002$/);
   });
   it('pequeno porte: prazo de 6 dias úteis', async () => {
     const criado = await criarIncidente(ctx, {
@@ -56,7 +57,7 @@ describe('POST /api/v1/incidentes', () => {
   it('rejeita ocorrência posterior ao conhecimento (400)', async () => {
     const res = await http(ctx, 'POST', '/api/v1/incidentes', {
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(incidenteValido({ dataOcorrencia: '2026-12-10' })),
+      body: JSON.stringify(incidenteValido({ dataOcorrencia: dataRelativa(1) })),
     });
     expect(res.status).toBe(400);
   });
