@@ -22,6 +22,7 @@ import {
   feriadosNacionais,
   gerarComunicacaoAnpd,
   gerarComunicacaoTitular,
+  hojeEmBrasilia,
   montarChecklist,
 } from '../demo/demo.js';
 
@@ -125,10 +126,21 @@ describe('demo: incidente de exemplo', () => {
 
   it('comunicação à ANPD traz o prazo e a base legal', () => {
     const texto = gerarComunicacaoAnpd(EXEMPLO, HOJE_FIXO);
-    expect(texto).toContain('14/12/2026');
-    expect(texto).toContain('08/01/2027');
+    const prazo = calcularPrazo({ dataConhecimento: EXEMPLO.dataConhecimento, hoje: HOJE_FIXO });
+    const formatar = (data: string) => data.split('-').reverse().join('/');
+    expect(texto).toContain(formatar(prazo.dataLimite));
+    expect(texto).toContain(formatar(prazo.dataLimiteComplementacao));
     expect(texto).toContain('Resolução CD/ANPD nº 15');
-    expect(texto).toContain('INC-2026-0001');
+    expect(texto).toContain(EXEMPLO.protocolo);
+  });
+
+  it('exemplo nunca está vencido: datas relativas a hoje (regressão 15/12/2026)', () => {
+    const prazo = calcularPrazo({
+      dataConhecimento: EXEMPLO.dataConhecimento,
+      hoje: hojeEmBrasilia(),
+    });
+    expect(prazo.status).not.toBe('vencido');
+    expect(montarChecklist(EXEMPLO, prazo.status === 'vencido').completo).toBe(true);
   });
 });
 

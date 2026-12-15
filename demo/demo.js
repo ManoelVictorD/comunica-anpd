@@ -266,16 +266,25 @@ export function rotuloTipo(valor) {
 
 /* ---------- Incidente de exemplo (TODOS os dados são fictícios) ---------- */
 
+// Datas RELATIVAS a hoje (auditoria 15/12/2026): com data fixa o exemplo
+// "vencia" sozinho dias depois — o prazo passava, o checklist exigia o
+// motivo da demora e a demo quebrava (console-check:demo). O conhecimento
+// é hoje e a ocorrência ontem, então o exemplo está sempre dentro do
+// prazo de 3 dias úteis, em qualquer data em que a página for aberta.
+const HOJE_EXEMPLO = hojeEmBrasilia();
+const [ANO_EXEMPLO, MES_EXEMPLO, DIA_EXEMPLO] = HOJE_EXEMPLO.split('-');
+const OCORRENCIA_EXEMPLO = iso(somarDias(parseDataCivil(HOJE_EXEMPLO), -1));
+
 export const EXEMPLO = {
   id: 'demo-exemplo-0001',
-  protocolo: 'INC-2026-0001',
+  protocolo: `INC-${ANO_EXEMPLO}-0001`,
   titulo: 'Acesso não autorizado ao CRM de vendas',
   descricao:
-    'Na manhã de 09/12/2026, a equipe de segurança identificou acessos ao CRM de vendas com uma credencial de atendimento obtida por phishing. O acesso permitiu a consulta de cadastros de clientes. A credencial foi bloqueada no mesmo dia e as sessões ativas foram encerradas.',
+    `Na manhã de ${DIA_EXEMPLO}/${MES_EXEMPLO}/${ANO_EXEMPLO}, a equipe de segurança identificou acessos ao CRM de vendas com uma credencial de atendimento obtida por phishing. O acesso permitiu a consulta de cadastros de clientes. A credencial foi bloqueada no mesmo dia e as sessões ativas foram encerradas.`,
   causaPrincipal: 'Credencial de atendimento obtida por phishing e reutilizada sem MFA',
   tipo: 'acesso_nao_autorizado',
-  dataOcorrencia: '2026-12-08',
-  dataConhecimento: '2026-12-09',
+  dataOcorrencia: OCORRENCIA_EXEMPLO,
+  dataConhecimento: HOJE_EXEMPLO,
   categoriasDados: ['cadastral', 'contato', 'financeiro'],
   titularesAfetados: 1250,
   titularesCriancas: 0,
@@ -304,9 +313,9 @@ export const EXEMPLO = {
   riscoRelevante: true,
   status: 'em_analise',
   protocoloAnpd: null,
-  dataLimite: '2026-12-14',
-  criadoEm: '2026-12-09T10:00:00.000Z',
-  atualizadoEm: '2026-12-09T10:00:00.000Z',
+  dataLimite: calcularPrazo({ dataConhecimento: HOJE_EXEMPLO }).dataLimite,
+  criadoEm: `${HOJE_EXEMPLO}T10:00:00.000Z`,
+  atualizadoEm: `${HOJE_EXEMPLO}T10:00:00.000Z`,
 };
 
 /** Evidências do exemplo — hashes fictícios, sem arquivo real. */
@@ -330,25 +339,25 @@ export const EVIDENCIAS_EXEMPLO = [
 /** Trilha de auditoria do exemplo — registros fictícios. */
 export const AUDITORIA_EXEMPLO = [
   {
-    criadoEm: '2026-12-09T13:00:00.000Z',
+    criadoEm: `${HOJE_EXEMPLO}T13:00:00.000Z`,
     acao: 'incidente_criado',
-    detalhe: 'Incidente INC-2026-0001 criado.',
+    detalhe: `Incidente INC-${ANO_EXEMPLO}-0001 criado.`,
     hash: '4662251bde9cb66cee1afe7a5e0e8f6e65d3368ef7bd0d8f95946c2da6d417c8',
   },
   {
-    criadoEm: '2026-12-09T13:02:00.000Z',
+    criadoEm: `${HOJE_EXEMPLO}T13:02:00.000Z`,
     acao: 'evidencia_registrada',
     detalhe: 'Evidência print-crm-acesso-suspeito.png registrada (SHA-256 …).',
     hash: '1eef358d689f0d3ed670d0d5a681fcf246f4f2bbe15b398d4e486b50d2cf39a1',
   },
   {
-    criadoEm: '2026-12-09T13:05:00.000Z',
+    criadoEm: `${HOJE_EXEMPLO}T13:05:00.000Z`,
     acao: 'evidencia_registrada',
     detalhe: 'Evidência relatorio-varredura-acessos.pdf registrada (SHA-256 …).',
     hash: '8b3f7dfa9b598eff6fb873c4d9f0c85645416df1fb1f2b5bfe9b6f78108890fd',
   },
   {
-    criadoEm: '2026-12-09T14:20:00.000Z',
+    criadoEm: `${HOJE_EXEMPLO}T14:20:00.000Z`,
     acao: 'transicao',
     detalhe: 'Status alterado de rascunho para em_analise.',
     hash: '84631c1b0c211692ce0fc12ec086a09fb073554a97d343a5828ba5935fd23604',
@@ -950,6 +959,11 @@ function initDemo() {
   });
 
   /* ---------- Início ---------- */
+  // O formulário desativado mostra o exemplo: datas e descrição vêm do
+  // EXEMPLO (relativas a hoje), nunca de valores fixos no HTML.
+  document.getElementById('campo-conhecimento').value = EXEMPLO.dataConhecimento;
+  document.getElementById('campo-ocorrencia').value = EXEMPLO.dataOcorrencia;
+  document.getElementById('campo-descricao').value = EXEMPLO.descricao;
   document.getElementById('prazo-data').valueAsDate = new Date();
   carregarIncidentes();
 }
