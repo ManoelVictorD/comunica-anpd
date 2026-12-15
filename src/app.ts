@@ -38,6 +38,34 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     trustProxy: false,
   });
 
+  // Trava anti DNS-rebinding (A55, auditoria quíntupla 15/12/2026): a API
+  // guarda incidentes/evidências sensíveis sem autenticação (desenho local),
+  // então Host fora de loopback (ou do HOST explicitamente configurado) e
+  // Origin não local são recusados antes de qualquer rota. Sem isso, um
+  // domínio atacante resolvendo para 127.0.0.1 viraria "same-origin".
+  app.addHook('onRequest', async (request, reply) => {
+    const hostHeader = request.headers.host ?? '';
+    const host = hostHeader.startsWith('[')
+      ? hostHeader.slice(0, hostHeader.indexOf(']') + 1)
+      : (hostHeader.split(':')[0] ?? '');
+    const hostOk =
+      host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1' ||
+      (config.HOST !== '0.0.0.0' && config.HOST !== '::' && host === config.HOST);
+    let originOk = true;
+    const origin = request.headers.origin;
+    if (origin !== undefined) {
+      try {
+        const o = new URL(origin);
+        originOk = o.hostname === 'localhost' || o.hostname === '127.0.0.1' ||
+          o.hostname === '[::1]' || o.hostname === '::1' ||
+          (config.HOST !== '0.0.0.0' && config.HOST !== '::' && o.hostname === config.HOST);
+      } catch { originOk = false; }
+    }
+    if (!hostOk || !originOk) {
+      await reply.code(403).send({ erro: { codigo: 'ORIGEM_NAO_LOCAL', mensagem: 'Acesso apenas local.' } });
+    }
+  });
+
   await app.register(helmet, {
     contentSecurityPolicy: {
       directives: {

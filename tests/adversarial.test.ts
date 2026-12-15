@@ -90,3 +90,28 @@ describe('teste adversário', () => {
     expect(res.text).not.toContain('Error:');
   });
 });
+
+describe('trava anti DNS-rebinding (A55, auditoria 15/12/2026)', () => {
+  it('Host de domínio atacante (rebinding para 127.0.0.1) é recusado com 403', async () => {
+    const res = await ctx.app.inject({
+      method: 'GET', url: '/api/v1/incidentes',
+      headers: { host: 'atacante.example' },
+    });
+    expect(res.statusCode).toBe(403);
+  });
+  it('Origin não local é recusada com 403 mesmo com Host local', async () => {
+    const res = await ctx.app.inject({
+      method: 'POST', url: '/api/v1/incidentes',
+      headers: { host: '127.0.0.1', origin: 'https://atacante.example', 'content-type': 'application/json' },
+      payload: JSON.stringify(incidenteValido()),
+    });
+    expect(res.statusCode).toBe(403);
+  });
+  it('Host e Origin locais seguem funcionando', async () => {
+    const res = await ctx.app.inject({
+      method: 'GET', url: '/health',
+      headers: { host: '127.0.0.1', origin: 'http://127.0.0.1:3000' },
+    });
+    expect(res.statusCode).toBe(200);
+  });
+});
