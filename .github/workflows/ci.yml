@@ -42,7 +42,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      - run: npm test
+      - run: npm run test:coverage
       # Auditoria de dependências — bloqueante a partir de HIGH.
       - run: npm audit --audit-level=high
       # SBOM CycloneDX (baseline A25) — inventário de dependências do build.
@@ -235,4 +235,27 @@ jobs:
         with:
           sarif_file: trivy-image.sarif
           category: trivy-image
+
+  performance-budget:
+    name: Performance budget (bytes + load, piso A86)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Confirmar Chrome pré-instalado no runner
+        run: |
+          command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner"; exit 1; }
+      - name: Performance budget (bytes + load)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run test:performance
 
