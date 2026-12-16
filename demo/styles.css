@@ -364,3 +364,10 @@ input:disabled, select:disabled, textarea:disabled {
   cursor: not-allowed;
 }
 .campo-ajuda.demo { margin-top: 10px; }
+
+/* Personalidade onda 3 (16/12/2026): ofício oficial — direção própria, fora do esqueleto repetido. */
+body{background-image:repeating-linear-gradient(180deg,transparent 0 27px,#134e4a18 27px 28px)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:2px}
+button,.botao{border-radius:2px}
+header{border-bottom:4px solid #134e4a}
