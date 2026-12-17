@@ -18,11 +18,11 @@
  * vez no stderr do processo (nunca em arquivo). Produção ou HOST fora
  * de loopback sem token configurado = processo não sobe.
  *
- * Comparação em tempo constante sobre SHA-256 dos segredos, iterando
+ * Comparação em tempo constante sobre HMAC dos segredos, iterando
  * todas as identidades (sem vazar qual casou nem o tamanho). O segredo
  * nunca é logado, auditado ou devolvido em resposta.
  */
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { AppConfig } from './config.js';
 
 export type Papel = 'leitor' | 'operador' | 'admin';
@@ -35,7 +35,7 @@ export interface Ator {
 interface Credencial {
   identidade: string;
   papel: Papel;
-  /** SHA-256 do segredo — o segredo em si não fica guardado. */
+  /** HMAC do segredo com pepper do processo — o segredo não fica guardado. */
   hash: Buffer;
 }
 
@@ -50,8 +50,13 @@ const IDENTIDADE_RE = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const SEGREDO_MIN = 32;
 const SEGREDO_MAX = 512;
 
+// Pepper aleatório por processo: o que fica em memória é o HMAC do
+// segredo (token de alta entropia, 32+ caracteres — não é senha humana;
+// HMAC+pepper protege mesmo um vazamento de memória do processo).
+const PEPPER = randomBytes(32);
+
 function hashSegredo(segredo: string): Buffer {
-  return createHash('sha256').update(segredo, 'utf8').digest();
+  return createHmac('sha256', PEPPER).update(segredo, 'utf8').digest();
 }
 
 export function ehLoopback(host: string): boolean {

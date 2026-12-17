@@ -69,3 +69,29 @@ ESP-01/03/04/07–10/14–16/18/19/21: sem achado bloqueante nesta
 passada (vereditos P/– na análise do grupo 2); identidade visual
 "papel oficial" preservada no gate de acesso do painel, estados de
 erro/vazio/carregando mantidos e exercitados pela suíte.
+
+## Vereditos por departamento (ESP-01–21, HEAD da correção)
+
+| Departamento | Veredito | Evidência |
+| --- | --- | --- |
+| ESP-01 Produto/requisitos | PASSA | Dor LGPD art. 48, checklist Res. 15/2024, limites honestos no README/painel |
+| ESP-02 Arquitetura | PASSA | Módulos por responsabilidade (domain/auth/routes/db), auth extraída em `src/auth.ts` |
+| ESP-03 UX/UI/design system | PASSA | Identidade "papel oficial" preservada no gate; QA visual 1440/768/390 sem overflow |
+| ESP-04 Front-end | PASSA | Painel sem dependência externa, textContent, download autenticado por blob |
+| ESP-05 Back-end/API | PASSA | Auth Bearer + papéis, paginação, Idempotency-Key, OpenAPI com bearerAuth |
+| ESP-06 Dados/BI | PASSA | SQLite parametrizado, trilha append-only com cadeia de hash, retenção 5 anos |
+| ESP-07 Mobile | N/A | Sem app mobile — superfície inexistente; painel responsivo cobre o uso |
+| ESP-08 Desktop | N/A | Sem app desktop — superfície inexistente |
+| ESP-09 IoT/embarcado | N/A | Sem hardware/firmware — superfície inexistente |
+| ESP-10 Cloud/DevOps/SRE | PASSA | Docker digest fixado, compose fail-closed sem token, CI bloqueante |
+| ESP-11 Segurança ofensiva | PASSA | 401/403/429 por endpoint provados em `tests/auth.test.ts`; anti DNS-rebinding |
+| ESP-12 Segurança defensiva/AppSec | PASSA | Zod, CSP sem unsafe-inline, magic bytes, HMAC+pepper, freio de força bruta |
+| ESP-13 Privacidade/LGPD/governança IA | PASSA | Minimização, auditoria de acesso com identidade, sem envio externo |
+| ESP-14 QA todas as camadas | PASSA | 129 testes, cobertura acima do piso, adversário, fuzz, mutação no CI |
+| ESP-15 Performance | PASSA | Orçamento de performance no CI, payload/timeout limitados |
+| ESP-16 Acessibilidade | PASSA | Axe no CI, labels/foco, gate com label e erro visível |
+| ESP-17 Código limpo | PASSA | Lint/typecheck bloqueantes, monolito ≤800 linhas guardado por teste |
+| ESP-18 Documentação/DX | PASSA | README/SECURITY/THREAT-MODEL/architecture/RUNBOOK/.env.example vivos |
+| ESP-19 Release/supply chain | PASSA | Actions por SHA, Gitleaks, Semgrep, CodeQL, Trivy, Scorecard, SBOM |
+| ESP-20 Observabilidade/incidente | PASSA | /health público sem dado, /api/v1/metricas admin, docs/RUNBOOK.md |
+| ESP-21 Dados/ML/IA | N/A | Sem ML/IA no produto — superfície inexistente |

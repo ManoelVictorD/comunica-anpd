@@ -29,8 +29,19 @@ const doc = (globalThis as unknown as { document: DocumentoMinimo }).document;
 const html = readFileSync(join(process.cwd(), 'demo', 'index.html'), 'utf8');
 
 beforeAll(async () => {
-  const corpo = html.match(/<body>([\s\S]*)<\/body>/)![1]
-    .replace(/<script[\s\S]*?<\/script>/g, '');
+  // Extrai o corpo e remove os <script> por posição (sem regex de
+  // sanitização — CodeQL js/bad-tag-filter): o HTML é do próprio repo,
+  // mas a remoção tem que ser completa e à prova de tag aninhada.
+  const inicio = html.indexOf('<body>') + '<body>'.length;
+  const fim = html.lastIndexOf('</body>');
+  let corpo = html.slice(inicio, fim);
+  for (;;) {
+    const abre = corpo.indexOf('<script');
+    if (abre === -1) break;
+    const fecha = corpo.indexOf('</script>', abre);
+    if (fecha === -1) { corpo = corpo.slice(0, abre); break; }
+    corpo = corpo.slice(0, abre) + corpo.slice(fecha + '</script>'.length);
+  }
   doc.body.innerHTML = corpo;
   await import('../demo/demo.js');
 });
