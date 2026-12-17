@@ -103,6 +103,12 @@ CREATE TABLE IF NOT EXISTS auditoria (
   hash_anterior TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_auditoria_incidente ON auditoria(incidente_id);
+CREATE TABLE IF NOT EXISTS idempotencia (
+  chave_hash TEXT PRIMARY KEY,
+  identidade TEXT NOT NULL,
+  incidente_id TEXT NOT NULL REFERENCES incidentes(id),
+  criado_em TEXT NOT NULL
+);
 `;
 
 function agoraIso(): string {
@@ -480,6 +486,35 @@ export class Store {
       sha256: l.sha256,
       descricao: l.descricao,
       criadoEm: l.criado_em,
+    };
+  }
+
+  /** Incidente já criado com esta Idempotency-Key (hash) por esta identidade. */
+  buscarIdempotente(chaveHash: string, identidade: string): Incidente | null {
+    const linha = this.db
+      .prepare('SELECT incidente_id FROM idempotencia WHERE chave_hash = ? AND identidade = ?')
+      .get(chaveHash, identidade) as { incidente_id: string } | undefined;
+    return linha ? this.buscarIncidente(linha.incidente_id) : null;
+  }
+
+  registrarIdempotencia(chaveHash: string, identidade: string, incidenteId: string): void {
+    this.db
+      .prepare(
+        `INSERT INTO idempotencia (chave_hash, identidade, incidente_id, criado_em)
+         VALUES (@chaveHash, @identidade, @incidenteId, @criadoEm)
+         ON CONFLICT(chave_hash) DO NOTHING`,
+      )
+      .run({ chaveHash, identidade, incidenteId, criadoEm: agoraIso() });
+  }
+
+  /** Contagens para /api/v1/metricas (admin) — sem dado de incidente. */
+  metricas(): { incidentes: number; evidencias: number; registrosAuditoria: number } {
+    const contar = (tabela: string): number =>
+      (this.db.prepare(`SELECT COUNT(*) AS n FROM ${tabela}`).get() as { n: number }).n;
+    return {
+      incidentes: contar('incidentes'),
+      evidencias: contar('evidencias'),
+      registrosAuditoria: contar('auditoria'),
     };
   }
 

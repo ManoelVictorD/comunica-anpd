@@ -11,7 +11,13 @@ import { buildApp } from '../src/app.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 async function main(): Promise<void> {
-  const config = loadConfig({ ...process.env, NODE_ENV: 'test', DATA_DIR: join(root, '.tmp-openapi') });
+  const config = loadConfig({
+    ...process.env,
+    NODE_ENV: 'test',
+    DATA_DIR: join(root, '.tmp-openapi'),
+    // Token só para montar a app e ler o schema; nunca sai no arquivo.
+    API_TOKENS: process.env.API_TOKENS ?? 'openapi:token-somente-para-gerar-openapi-0123:admin',
+  });
   const { app } = await buildApp(config);
   await app.ready();
   const spec = app.swagger();

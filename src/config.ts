@@ -2,10 +2,10 @@
  * Configuração da aplicação.
  *
  * Tudo tem valor padrão seguro; variável de ambiente só ajusta o que é
- * operacional (porta, host, diretório de dados, limites). Não existe
- * segredo aqui: a API não guarda chave de ninguém — os dados ficam no
- * SQLite local e nada é enviado para fora. Fail-closed: valor inválido
- * derruba o boot em vez de subir com padrão inseguro.
+ * operacional (porta, host, diretório de dados, limites) e as
+ * credenciais de operador (`API_TOKENS`, ver src/auth.ts — segredo só
+ * por ambiente, nunca no repositório). Fail-closed: valor inválido ou
+ * produção sem token derruba o boot em vez de subir inseguro.
  */
 import { z } from 'zod';
 
@@ -23,6 +23,15 @@ const EnvSchema = z.object({
   RATE_LIMIT_UPLOAD_PER_MIN: z.coerce.number().int().positive().default(20),
   /** Requisições gerais por minuto por IP. Padrão 300. */
   RATE_LIMIT_GLOBAL_PER_MIN: z.coerce.number().int().positive().default(300),
+  /**
+   * Tokens de operador: "identidade:segredo:papel" separados por
+   * vírgula (papel: leitor|operador|admin). Obrigatório em produção
+   * ou HOST fora de loopback; em loopback fora de produção, ausente
+   * gera token efêmero impresso uma vez no boot (src/auth.ts).
+   */
+  API_TOKENS: z.string().min(1).optional(),
+  /** Falhas de autenticação por minuto por IP antes do 429. Padrão 10. */
+  RATE_LIMIT_AUTH_FAILURES_PER_MIN: z.coerce.number().int().positive().default(10),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 });
 

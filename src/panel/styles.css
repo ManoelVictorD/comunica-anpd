@@ -21,6 +21,9 @@
 
 * { box-sizing: border-box; }
 
+/* hidden vence qualquer display de classe (gate/abas/estados) */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   background: var(--papel);
@@ -103,7 +106,7 @@ a { color: var(--selo); }
 .campo-ajuda { font-size: 0.85rem; color: var(--tinta-suave); margin: 4px 0 0; }
 .obrigatorio { color: var(--selo); }
 
-input[type="text"], input[type="email"], input[type="date"], input[type="number"],
+input[type="text"], input[type="email"], input[type="date"], input[type="number"], input[type="password"],
 select, textarea {
   width: 100%;
   padding: 9px 11px;
@@ -323,3 +326,23 @@ pre.texto-comunicacao {
   .categorias { grid-template-columns: 1fr; }
   .hero-texto h2 { font-size: 1.5rem; }
 }
+
+/* Acesso do operador (gate de token) */
+.acesso { display: flex; justify-content: center; padding: 12px 0 28px; }
+.acesso-cartao {
+  background: var(--papel-claro);
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--selo);
+  border-radius: 8px;
+  padding: 22px;
+  box-shadow: 0 2px 10px var(--sombra);
+  max-width: 34rem;
+  width: 100%;
+}
+.acesso-cartao h2 { margin: 0 0 10px; font-size: 1.45rem; }
+.acesso-cartao p { margin: 0 0 14px; color: var(--tinta-suave); }
+.sessao-linha {
+  display: flex; align-items: center; gap: 12px; justify-content: flex-end;
+  margin: 0 0 14px; color: var(--tinta-suave); font-size: 0.9rem;
+}
+@media (max-width: 640px) { .acesso-cartao { padding: 16px; } }

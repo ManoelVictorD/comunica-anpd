@@ -1,13 +1,14 @@
 # comunica-anpd — subir localmente com um comando.
 #
 # Uso:
+#   export API_TOKENS="ana-dpo:$(openssl rand -hex 32):admin"
 #   docker compose up --build
-#   # painel em http://127.0.0.1:3000 — Docs em /docs
+#   # painel em http://127.0.0.1:3000 (cole o token) — Docs em /docs
 #
-# A API não tem autenticação embutida: foi desenhada para rodar atrás
-# de um reverse proxy com chave de API antes de qualquer exposição
-# pública. Nunca exponha a porta 3000 direto na internet sem esse
-# controle (ver SECURITY.md e THREAT-MODEL.md).
+# Autenticação obrigatória: toda rota com dado exige token Bearer de
+# operador (leitor/operador/admin). Sem API_TOKENS o compose recusa
+# subir — nenhum segredo padrão existe neste arquivo. A porta fica só
+# em loopback; exposição além disso pede HTTPS/reverse proxy.
 services:
   comunica-anpd:
     build: .
@@ -20,6 +21,7 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       DATA_DIR: /app/data
+      API_TOKENS: ${API_TOKENS:?Defina API_TOKENS="identidade:segredo:papel" antes de subir (ver README)}
       # Limites operacionais (padrões seguros; ajuste conforme o uso):
       # MAX_EVIDENCIA_BYTES: "5242880"
       # RATE_LIMIT_CREATE_PER_MIN: "60"

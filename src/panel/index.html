@@ -29,6 +29,22 @@
 </header>
 
 <main class="conteudo">
+  <section class="acesso" id="secao-acesso" aria-labelledby="acesso-titulo">
+    <div class="acesso-cartao">
+      <h2 id="acesso-titulo">Acesso do operador</h2>
+      <p>Os incidentes e evidências só aparecem com o token do operador (configurado no servidor em <code>API_TOKENS</code>; no uso local sem configuração, o token efêmero é impresso no terminal ao subir). O token fica só nesta aba (<code>sessionStorage</code>) e some ao fechar.</p>
+      <form id="form-acesso" novalidate>
+        <div class="campo">
+          <label for="campo-token">Token do operador <span class="obrigatorio">*</span></label>
+          <input id="campo-token" type="password" autocomplete="off" placeholder="Cole o token do operador" required>
+        </div>
+        <button class="botao primario" type="submit" id="botao-acesso">Entrar</button>
+        <p class="resultado" id="resultado-acesso" hidden></p>
+      </form>
+    </div>
+  </section>
+  <div id="conteudo-protegido" hidden>
+  <p class="sessao-linha"><span id="sessao-estado">Sessão ativa nesta aba.</span> <button class="botao secundario pequeno" type="button" id="botao-sair">Sair</button></p>
   <section class="hero" aria-labelledby="hero-titulo">
     <div class="hero-texto">
       <h2 id="hero-titulo">O incidente aconteceu. O relógio já está correndo.</h2>
@@ -256,10 +272,11 @@
       <li><strong>Não protocola nada.</strong> O envio à ANPD é feito pelo encarregado no formulário eletrônico oficial, por peticionamento no SEI. Esta ferramenta prepara o conteúdo — o protocolo é do encarregado.</li>
       <li><strong>Não é parecer jurídico.</strong> O checklist segue o art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, mas cada caso concreto precisa do encarregado e, se necessário, de advogado.</li>
       <li><strong>Feriados nacionais.</strong> O cálculo usa os feriados nacionais (fixos e móveis) e o Corpus Christi como ponto facultativo. Feriados estaduais/municipais entram como dias extras na API.</li>
-      <li><strong>Sem autenticação embutida.</strong> A API é feita para rodar na sua rede ou atrás de um proxy com chave de API. Não exponha na internet sem isso.</li>
+      <li><strong>Autenticação obrigatória.</strong> Toda rota com dado exige token Bearer de operador (<code>API_TOKENS</code>): leitor lê, operador escreve, admin vê a auditoria. Produção sem token não sobe. Mesmo assim, exponha só atrás de HTTPS/reverse proxy.</li>
       <li><strong>Dados locais.</strong> Tudo fica no SQLite deste servidor. Faça backup do diretório <code>data/</code> — o registro deve ser mantido por pelo menos 5 anos.</li>
     </ul>
   </section>
+  </div>
 </main>
 
 <footer class="rodape">

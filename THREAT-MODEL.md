@@ -59,7 +59,7 @@ histórico de fuzzing/badge CII):
 
 ## Riscos residuais (aceitos conscientemente)
 
-1. **Sem autenticação embutida.** Quem expõe a API na internet sem reverse proxy + chave de API permite que qualquer pessoa registre incidentes e leia os registros. Mitigação: rate limiting + documentação explícita; não é defeito, é limite de escopo da v1.
+1. **Token vazado = acesso do papel.** Quem obtém o segredo de um operador age como ele até a rotação. Mitigação: um segredo por identidade (32+ caracteres, só por ambiente), menor privilégio por papel, freio de força bruta, trilha de auditoria com identidade em negação/leitura sensível, rotação/revogação por ambiente + reinício. Histórico: até 17/12/2026 a API não tinha autenticação (achado ESP-11/12/13 dos especialistas) — corrigido com Bearer obrigatório fail-closed e testes negativos por endpoint (`tests/auth.test.ts`).
 2. **O usuário pode digitar dado pessoal na descrição.** O formulário avisa para não incluir dado que identifique titulares, e os campos de contagem aceitam números aproximados. Mas nada impede tecnicamente que alguém cole um CPF na descrição. Mitigação: aviso no formulário + minimização documentada; a v2 pode mascarar padrões de CPF/e-mail na entrada.
 3. **Feriados estaduais/municipais não entram sozinhos.** O cálculo usa feriados nacionais; feriado local entra como dia extra na API. Se o usuário não informar, o prazo pode sair um dia antes do correto. Mitigação: documentado no README e no painel; a v2 terá base por UF/município.
 4. **A comunicação gerada não é o protocolo.** O texto prepara o conteúdo; o envio ao SEI é do encarregado. Se ele protocolar com erro de transcrição, a ferramenta não detecta. Mitigação: aviso no rodapé do texto e no README.
@@ -67,7 +67,7 @@ histórico de fuzzing/badge CII):
 ## Fora de escopo (não-ameaças deste projeto)
 
 - Segurança física do servidor onde o usuário roda a API.
-- Segurança do reverse proxy / chave de API do deploy (responsabilidade de quem implanta).
+- Segurança do reverse proxy/TLS do deploy e a guarda dos segredos de `API_TOKENS` (responsabilidade de quem implanta).
 - Validade jurídica da comunicação em cada caso concreto (o projeto entrega o checklist e o texto; a adequação legal é do encarregado/advogado).
 - O formulário eletrônico oficial da ANPD e o SEI (sistemas de terceiros).
 
@@ -77,6 +77,7 @@ histórico de fuzzing/badge CII):
 | ---- | ----- | --------- |
 | 2026-12-10 | Auditoria dupla pós-publicação (frente 1): Semgrep via pipx — alerta PinnedDependencies #4 | Alerta #4 fecha no próximo run do Scorecard; CI verde no HEAD a5e3e2f (run 48531393572) |
 | 2026-12-10 | Baseline v2.7 (A32): Node 24.22.3 → 24.24.0 (release de segurança de 09/dez/2026, 17 CVEs) — `engines`, CI (`setup-node`), pages.yml e Dockerfile (`node:24.24.0-alpine`, digest verificado via registry Docker Hub) | CI re-verificado verde no novo HEAD |
+| 2026-12-17 | Especialistas ESP-11/12/13: API sem autenticação contradizia a tese LGPD. Correção: Bearer obrigatório fail-closed, papéis leitor/operador/admin, freio de força bruta, auditoria de acesso, painel com gate de token, idempotência na criação, métricas admin + runbook | Testes negativos 401/403 por endpoint em `tests/auth.test.ts`; CI verde no HEAD da correção |
 
 ## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026
 

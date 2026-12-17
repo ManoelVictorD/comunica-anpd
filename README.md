@@ -20,6 +20,7 @@ Uma empresa sofre um incidente de segurança e tem **3 dias úteis** para comuni
 - **Avaliação de risco relevante** (art. 5º) — os seis fatores que tornam a comunicação obrigatória, com a justificativa registrada.
 - **Registro de evidências com hash** — upload (PDF/PNG/JPEG/texto, máx. 5 MB), tipo conferido por magic bytes, SHA-256 guardado, arquivo armazenado pelo hash (o nome enviado nunca vira caminho).
 - **Trilha de auditoria só de acréscimo, com cadeia de hash SHA-256** — qualquer alteração na trilha quebra a cadeia (`GET /api/v1/auditoria/verificar`). O registro do incidente deve ser mantido por pelo menos 5 anos.
+- **Autenticação e autorização por papel** — toda rota com dado exige token Bearer de operador (`API_TOKENS`): `leitor` lê, `operador` escreve, `admin` vê auditoria/métricas. Sem token válido é 401, papel insuficiente é 403, força bruta é 429, e produção sem token **não sobe** (fail-closed).
 - **Máquina de estados** — `rascunho → em_analise → comunicado_anpd → comunicado_titulares → encerrado`. A transição para `comunicado_anpd` exige o checklist completo.
 
 ## Como rodar
@@ -27,13 +28,18 @@ Uma empresa sofre um incidente de segurança e tem **3 dias úteis** para comuni
 ```bash
 npm ci
 npm run build
+# Token do operador (um por pessoa/equipe; segredo com 32+ caracteres):
+export API_TOKENS="ana-dpo:$(openssl rand -hex 32):admin,equipe:$(openssl rand -hex 32):operador"
 npm start
-# painel em http://127.0.0.1:3000 — Docs em /docs
+# painel em http://127.0.0.1:3000 (cole o token na tela de acesso) — Docs em /docs
 ```
 
-Com Docker:
+Sem `API_TOKENS`, o uso **local** (loopback, fora de produção) gera um token efêmero de admin impresso uma única vez no terminal ao subir — cole no painel. Em produção ou com `HOST` fora de loopback, sem `API_TOKENS` o processo não sobe.
+
+Com Docker (o compose exige `API_TOKENS`, sem padrão):
 
 ```bash
+export API_TOKENS="ana-dpo:$(openssl rand -hex 32):admin"
 docker compose up --build
 ```
 
@@ -62,7 +68,7 @@ A lógica da demo é um porte fiel do `src/domain/` — os testes em `tests/demo
 
 | Método | Rota | O quê |
 | ------ | ---- | ----- |
-| GET | `/health` | Saúde do serviço |
+| GET | `/health` | Saúde do serviço (única rota pública, sem dado) |
 | GET | `/api/v1/feriados?ano=2026` | Feriados nacionais do ano |
 | POST | `/api/v1/prazo` | Calcula o prazo (3/6 dias úteis) e a complementação (20 dias úteis) |
 | POST | `/api/v1/risco/avaliar` | Avalia o risco relevante (art. 5º) |
@@ -78,12 +84,16 @@ A lógica da demo é um porte fiel do `src/domain/` — os testes em `tests/demo
 | GET | `/api/v1/incidentes/:id/evidencias` | Lista evidências (só metadados) |
 | GET | `/api/v1/incidentes/:id/evidencias/:evidenciaId/download` | Baixa a evidência |
 | GET | `/api/v1/auditoria` | Trilha de auditoria |
-| GET | `/api/v1/auditoria/verificar` | Verifica a cadeia de hash da trilha |
+| GET | `/api/v1/auditoria/verificar` | Verifica a cadeia de hash da trilha (admin) |
+| GET | `/api/v1/metricas` | Contagens operacionais e integridade da cadeia (admin) |
+
+Toda rota acima (exceto `/health`) exige `Authorization: Bearer <token>`; escrita exige `operador` ou `admin`, auditoria/métricas exigem `admin`. A criação aceita `Idempotency-Key` opcional: retry do mesmo operador devolve o incidente já criado, sem duplicar prazo. Listagens são paginadas (`limit`/`offset`).
 
 Exemplo — calcular o prazo:
 
 ```bash
 curl -X POST http://127.0.0.1:3000/api/v1/prazo \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"dataConhecimento": "2026-12-23"}'
 # {"dataConhecimento":"2026-12-23","diasUteis":3,"dataLimite":"2026-12-29",
@@ -100,6 +110,7 @@ curl -X POST http://127.0.0.1:3000/api/v1/prazo \
 
 ## Segurança
 
+- **Autenticação Bearer + autorização por papel** em toda rota com dado (comparação em tempo constante, segredo só por ambiente, freio de força bruta, negação e leitura sensível na trilha de auditoria com a identidade — nunca o segredo). Trava anti DNS-rebinding (Host/Origin locais) além do token.
 - Validação Zod de toda entrada; CNPJ com dígitos verificadores; sem caracteres de controle em texto livre.
 - Headers de segurança (CSP restritiva por header, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`) em todas as respostas.
 - Rate limiting por IP (300/min global; 60/min criar; 20/min upload), timeout de 30 s, corpo JSON de 1 MB.
@@ -114,7 +125,7 @@ curl -X POST http://127.0.0.1:3000/api/v1/prazo \
 - **Não protocola nada** — o envio ao SEI é do encarregado.
 - **Não é parecer jurídico** — o checklist segue a Res. 15/2024, mas cada caso concreto precisa do encarregado e, se necessário, de advogado.
 - **Feriados nacionais** — estaduais/municipais entram como dias extras na API.
-- **Sem autenticação embutida** — rode atrás de reverse proxy com chave de API antes de qualquer exposição pública.
+- **Token é a fronteira** — guarde os segredos de `API_TOKENS` como senha (um por operador, rotação trocando o ambiente e reiniciando). Para exposição além da rede local, some HTTPS/reverse proxy; token em HTTP puro só em loopback/rede confiável.
 - **Dados locais** — tudo fica no SQLite em `data/`. Faça backup: o registro deve ser mantido por pelo menos 5 anos.
 
 ## Próximos passos / Roadmap
@@ -123,7 +134,7 @@ curl -X POST http://127.0.0.1:3000/api/v1/prazo \
 - [ ] Geração da comunicação em PDF, com o mesmo texto do .txt.
 - [ ] Lembrete do prazo (alerta quando faltar 1 dia útil) por e-mail local.
 - [ ] Exportação do registro completo do incidente (JSON + evidências) para o processo interno.
-- [ ] Modo multi-empresa (vários controladores) com separação por tenant.
+- [ ] Modo multi-empresa (vários controladores) com separação por tenant e autorização por incidente.
 
 ## Licença
 

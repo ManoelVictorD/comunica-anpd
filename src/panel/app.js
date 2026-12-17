@@ -82,13 +82,64 @@
     return 'Erro ' + resposta.status + '. Tente novamente.';
   }
 
+  /* ---------- Acesso do operador (token Bearer) ---------- */
+  var CHAVE_TOKEN = 'comunica-anpd-token';
+  function tokenAtual() {
+    try { return window.sessionStorage.getItem(CHAVE_TOKEN) || ''; } catch (e) { return ''; }
+  }
+  function guardarToken(token) {
+    try { window.sessionStorage.setItem(CHAVE_TOKEN, token); } catch (e) { /* aba sem storage: segue sem persistir */ }
+  }
+  function apagarToken() {
+    try { window.sessionStorage.removeItem(CHAVE_TOKEN); } catch (e) { /* idem */ }
+  }
+  function mostrarGate(mensagem) {
+    apagarToken();
+    document.getElementById('conteudo-protegido').hidden = true;
+    document.getElementById('secao-acesso').hidden = false;
+    if (mensagem) {
+      mostrarErro(document.getElementById('resultado-acesso'), { mensagem: mensagem });
+    }
+    document.getElementById('campo-token').focus();
+  }
+  function mostrarConteudo() {
+    document.getElementById('secao-acesso').hidden = true;
+    document.getElementById('conteudo-protegido').hidden = false;
+  }
+  function cabecalhoAuth() {
+    return { 'Authorization': 'Bearer ' + tokenAtual() };
+  }
+  /* Download autenticado: link direto não manda o Bearer, então busca
+     como blob e salva pelo nome que o servidor mandou. */
+  function baixarAutenticado(caminho, nomePadrao) {
+    return fetch(caminho, { headers: cabecalhoAuth() }).then(function (resposta) {
+      if (resposta.status === 401) { mostrarGate('Sessão expirada ou token inválido. Entre de novo.'); throw new Error('Não autenticado.'); }
+      if (!resposta.ok) throw new Error('Erro ' + resposta.status + ' ao baixar.');
+      var nome = nomePadrao;
+      var disposicao = resposta.headers.get('Content-Disposition') || '';
+      var casamento = /filename="([^"]+)"/.exec(disposicao);
+      if (casamento) nome = casamento[1];
+      return resposta.blob().then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = nome;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      });
+    });
+  }
+
   function chamarApi(metodo, caminho, corpo) {
-    var opcoes = { method: metodo, headers: {} };
+    var opcoes = { method: metodo, headers: cabecalhoAuth() };
     if (corpo !== undefined) {
       opcoes.headers['Content-Type'] = 'application/json';
       opcoes.body = JSON.stringify(corpo);
     }
     return fetch(caminho, opcoes).then(function (resposta) {
+      if (resposta.status === 401) mostrarGate('Sessão expirada ou token inválido. Entre de novo.');
       return resposta.json().then(function (corpoJson) {
         if (!resposta.ok) {
           var erro = new Error(lerErro(resposta, corpoJson));
@@ -364,7 +415,8 @@
     botoesTexto.hidden = true;
     var botaoCopiar = el('button', 'Copiar texto', 'botao secundario pequeno');
     botaoCopiar.type = 'button';
-    var linkBaixar = el('a', 'Baixar .txt', 'botao secundario pequeno');
+    var linkBaixar = el('button', 'Baixar .txt', 'botao secundario pequeno');
+    linkBaixar.type = 'button';
     botoesTexto.appendChild(botaoCopiar);
     botoesTexto.appendChild(linkBaixar);
     caixa.appendChild(botoesTexto);
@@ -373,8 +425,10 @@
       areaTexto.textContent = texto;
       areaTexto.hidden = false;
       botoesTexto.hidden = false;
-      linkBaixar.href = '/api/v1/incidentes/' + inc.id + '/' + nomeArquivo + '?formato=texto';
-      linkBaixar.setAttribute('download', '');
+      linkBaixar.onclick = function () {
+        baixarAutenticado('/api/v1/incidentes/' + inc.id + '/' + nomeArquivo + '?formato=texto', nomeArquivo + '.txt')
+          .catch(function (erro) { window.alert(erro.message); });
+      };
     }
     botaoAnpd.addEventListener('click', function () {
       chamarApi('GET', '/api/v1/incidentes/' + inc.id + '/comunicacao-anpd')
@@ -416,8 +470,12 @@
         linha.appendChild(el('td', String(ev.tamanhoBytes) + ' bytes'));
         linha.appendChild(el('td', ev.sha256.slice(0, 16) + '…'));
         var cel = document.createElement('td');
-        var link = el('a', 'Baixar', 'botao secundario pequeno');
-        link.href = '/api/v1/incidentes/' + inc.id + '/evidencias/' + ev.id + '/download';
+        var link = el('button', 'Baixar', 'botao secundario pequeno');
+        link.type = 'button';
+        link.addEventListener('click', function () {
+          baixarAutenticado('/api/v1/incidentes/' + inc.id + '/evidencias/' + ev.id + '/download', ev.nomeOriginal)
+            .catch(function (erro) { window.alert(erro.message); });
+        });
         cel.appendChild(link);
         linha.appendChild(cel);
         corpoTabela.appendChild(linha);
@@ -467,8 +525,9 @@
         var dados = new FormData();
         dados.append('arquivo', campoArquivo.files[0]);
         if (campoDesc.value.trim()) dados.append('descricao', campoDesc.value.trim());
-        fetch('/api/v1/incidentes/' + inc.id + '/evidencias', { method: 'POST', body: dados })
+        fetch('/api/v1/incidentes/' + inc.id + '/evidencias', { method: 'POST', body: dados, headers: cabecalhoAuth() })
           .then(function (resposta) {
+            if (resposta.status === 401) mostrarGate('Sessão expirada ou token inválido. Entre de novo.');
             return resposta.json().then(function (corpoJson) {
               if (!resposta.ok) throw new Error(lerErro(resposta, corpoJson));
               return corpoJson;
@@ -556,5 +615,32 @@
   /* ---------- Início ---------- */
   document.getElementById('prazo-data').valueAsDate = new Date();
   document.getElementById('campo-conhecimento').valueAsDate = new Date();
-  carregarIncidentes();
+  document.getElementById('form-acesso').addEventListener('submit', function (evento) {
+    evento.preventDefault();
+    var token = document.getElementById('campo-token').value.trim();
+    if (!token) {
+      mostrarErro(document.getElementById('resultado-acesso'), { mensagem: 'Cole o token do operador.' });
+      return;
+    }
+    guardarToken(token);
+    chamarApi('GET', '/api/v1/incidentes?limit=1')
+      .then(function () {
+        document.getElementById('campo-token').value = '';
+        mostrarConteudo();
+        carregarIncidentes();
+      })
+      .catch(function (erro) {
+        if (erro.status !== 401) {
+          mostrarErro(document.getElementById('resultado-acesso'), erro);
+        }
+      });
+  });
+  document.getElementById('botao-sair').addEventListener('click', function () {
+    mostrarGate('Sessão encerrada nesta aba.');
+  });
+  if (tokenAtual()) {
+    chamarApi('GET', '/api/v1/incidentes?limit=1')
+      .then(function () { mostrarConteudo(); carregarIncidentes(); })
+      .catch(function () { /* 401 já mostra o gate */ });
+  }
 })();

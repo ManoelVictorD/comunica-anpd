@@ -266,7 +266,7 @@
       <li><strong>Não protocola nada.</strong> O envio à ANPD é feito pelo encarregado no formulário eletrônico oficial, por peticionamento no SEI. Esta ferramenta prepara o conteúdo — o protocolo é do encarregado.</li>
       <li><strong>Não é parecer jurídico.</strong> O checklist segue o art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, mas cada caso concreto precisa do encarregado e, se necessário, de advogado.</li>
       <li><strong>Feriados nacionais.</strong> O cálculo usa os feriados nacionais (fixos e móveis) e o Corpus Christi como ponto facultativo. Feriados estaduais/municipais entram como dias extras na API.</li>
-      <li><strong>Sem autenticação embutida.</strong> A API é feita para rodar na sua rede ou atrás de um proxy com chave de API. Não exponha na internet sem isso.</li>
+      <li><strong>Autenticação obrigatória na API real.</strong> Esta demo é estática e fictícia; rodando o projeto, toda rota com dado exige token Bearer de operador (leitor/operador/admin) e produção sem token não sobe.</li>
       <li><strong>Dados locais.</strong> No modo local, tudo fica no SQLite do servidor. Faça backup do diretório <code>data/</code> — o registro deve ser mantido por pelo menos 5 anos.</li>
     </ul>
   </section>

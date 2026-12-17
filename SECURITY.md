@@ -34,8 +34,18 @@ falha crítica em até **30 dias**.
 - **Trilha de auditoria.** Append-only, com cadeia de hash SHA-256. Não há
   UPDATE nem DELETE na trilha: qualquer alteração quebra a cadeia e é
   detectada por `GET /api/v1/auditoria/verificar`.
-- **Logs.** O logger nunca recebe corpo de requisição, campo de formulário ou
-  conteúdo de arquivo.
+- **Logs.** O logger nunca recebe corpo de requisição, campo de formulário,
+  conteúdo de arquivo ou token de operador.
+- **Autenticação/autorização.** Toda rota com dado exige token Bearer de
+  operador (`API_TOKENS="identidade:segredo:papel"`, segredo de 32+
+  caracteres, só por ambiente — nunca no repositório): `leitor` lê,
+  `operador` escreve, `admin` vê auditoria/métricas. Sem token válido é
+  401, papel insuficiente é 403, falhas repetidas viram 429. Produção ou
+  `HOST` fora de loopback sem `API_TOKENS` **não sobe** (fail-closed); em
+  loopback fora de produção, um token efêmero é impresso uma vez no boot.
+  Negação e leitura sensível (comunicação, download, auditoria) entram na
+  trilha com a identidade — nunca o segredo. Rotação: troque o ambiente e
+  reinicie; revogação: retire a identidade de `API_TOKENS` e reinicie.
 
 ## O que este projeto NÃO faz
 
@@ -43,9 +53,9 @@ falha crítica em até **30 dias**.
   eletrônico oficial, por peticionamento no SEI.
 - **Não é parecer jurídico.** O checklist segue a Res. CD/ANPD nº 15/2024;
   cada caso concreto precisa do encarregado e, se necessário, de advogado.
-- **Não tem autenticação embutida.** Rode atrás de reverse proxy com chave
-  de API antes de qualquer exposição pública. Não exponha a porta 3000
-  direto na internet sem esse controle.
+- **Não substitui HTTPS.** Token Bearer em HTTP puro só em loopback/rede
+  confiável; exposição além disso pede reverse proxy com TLS. Não exponha
+  a porta 3000 direto na internet.
 
 ## Resposta a incidente (deste projeto)
 

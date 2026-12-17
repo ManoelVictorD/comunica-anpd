@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "comunica-anpd — API de comunicação de incidente à ANPD",
-    "description": "Monta a comunicação de incidente de segurança à ANPD (LGPD art. 48, Resolução CD/ANPD nº 15/2024): campos obrigatórios, prazo de 3 dias úteis com feriados nacionais, modelo de comunicação ao titular e registro de evidências com hash. Tudo local, sem envio de dados.",
+    "description": "Monta a comunicação de incidente de segurança à ANPD (LGPD art. 48, Resolução CD/ANPD nº 15/2024): campos obrigatórios, prazo de 3 dias úteis com feriados nacionais, modelo de comunicação ao titular e registro de evidências com hash. Tudo local, sem envio de dados. Toda rota exige token Bearer de operador (API_TOKENS): leitor lê, operador escreve, admin vê auditoria/métricas.",
     "version": "1.0.0",
     "license": {
       "name": "MIT",
@@ -10,11 +10,23 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token do operador configurado em API_TOKENS (identidade:segredo:papel)."
+      }
+    },
     "schemas": {}
   },
   "paths": {
     "/health": {
       "get": {
+        "summary": "Saúde do serviço (público, sem dado)",
+        "tags": [
+          "meta"
+        ],
+        "security": [],
         "responses": {
           "200": {
             "description": "Default Response"
@@ -427,6 +439,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Incidente já criado (Idempotency-Key repetida)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Incidente já criado (Idempotency-Key repetida)"
+                }
+              }
+            }
+          },
           "201": {
             "description": "Incidente criado",
             "content": {
@@ -1083,12 +1105,37 @@
           }
         }
       }
+    },
+    "/api/v1/metricas": {
+      "get": {
+        "summary": "Métricas operacionais (admin), sem dado de incidente",
+        "tags": [
+          "meta"
+        ],
+        "responses": {
+          "200": {
+            "description": "Métricas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Métricas"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "servers": [
     {
       "url": "http://127.0.0.1:3000",
       "description": "Local (padrão do docker-compose)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
     }
   ],
   "tags": [

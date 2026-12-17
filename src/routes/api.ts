@@ -16,9 +16,15 @@
  * POST /api/v1/incidentes/:id/evidencias         — registra evidência (upload, com hash)
  * GET  /api/v1/incidentes/:id/evidencias         — lista evidências (só metadados)
  * GET  /api/v1/incidentes/:id/evidencias/:evidenciaId/download — baixa a evidência
- * GET  /api/v1/auditoria                         — trilha de auditoria (append-only)
- * GET  /api/v1/auditoria/verificar              — verifica a cadeia de hash da trilha
+ * GET  /api/v1/auditoria                         — trilha de auditoria (append-only, admin)
+ * GET  /api/v1/auditoria/verificar              — verifica a cadeia de hash da trilha (admin)
+ * GET  /api/v1/metricas                          — contagens operacionais (admin)
  *
+ * Autenticação obrigatória em toda rota acima exceto /health
+ * (src/auth.ts): Bearer de operador, leitor lê, operador escreve,
+ * admin vê auditoria/métricas. Acesso a comunicação/download/
+ * auditoria e toda negação entram na trilha com a identidade.
+
  * Segurança aplicada aqui: validação Zod de todo campo (A9), magic bytes
  * da evidência em vez de extensão (B11), limite de tamanho por arquivo,
  * rate limiting por IP (B8), timeout e limite de payload (A20), erros
@@ -154,7 +160,7 @@ export async function registerApiRoutes(
 ): Promise<void> {
   const { store, config } = ctx;
 
-  app.get('/health', async () => ({
+  app.get('/health', { schema: { tags: ['meta'], summary: 'Saúde do serviço (público, sem dado)', security: [] } }, async () => ({
     status: 'ok',
     service: 'comunica-anpd',
     version: '1.0.0',
@@ -247,10 +253,22 @@ export async function registerApiRoutes(
         tags: ['incidentes'],
         summary: 'Cria um incidente',
         body: jsonSchemas.IncidenteEntrada,
-        response: { 201: { description: 'Incidente criado' } },
+        response: { 201: { description: 'Incidente criado' }, 200: { description: 'Incidente já criado (Idempotency-Key repetida)' } },
       },
     },
     async (request, reply) => {
+      // Idempotency-Key opcional: duplo clique/retry do mesmo operador
+      // devolve o incidente já criado, sem duplicar prazo (ESP-05/06).
+      const chaveBruta = request.headers['idempotency-key'];
+      let chaveHash: string | null = null;
+      if (chaveBruta !== undefined) {
+        if (typeof chaveBruta !== 'string' || chaveBruta.length < 8 || chaveBruta.length > 200) {
+          throw badRequest('IDEMPOTENCY_KEY_INVALIDA', 'Idempotency-Key deve ter 8–200 caracteres.');
+        }
+        chaveHash = createHash('sha256').update(chaveBruta, 'utf8').digest('hex');
+        const existente = store.buscarIdempotente(chaveHash, request.ator?.identidade ?? '');
+        if (existente) return reply.status(200).send(existente);
+      }
       const dados = validar(CriarIncidenteSchema, request.body);
       const prazo = calcularPrazo({
         dataConhecimento: dados.dataConhecimento,
@@ -289,6 +307,10 @@ export async function registerApiRoutes(
         protocoloAnpd: null,
         dataLimite: prazo.dataLimite,
       });
+      if (chaveHash) {
+        store.registrarIdempotencia(chaveHash, request.ator?.identidade ?? '', criado.id);
+      }
+      store.registrarAuditoria(criado.id, 'acesso', `Incidente criado por ${request.ator?.identidade} (${request.ator?.papel}).`);
       return reply.status(201).send(criado);
     },
   );
@@ -464,7 +486,7 @@ export async function registerApiRoutes(
       store.registrarAuditoria(
         atual.id,
         'transicao',
-        `Status ${atual.status} → ${dados.status}.`,
+        `Status ${atual.status} → ${dados.status} por ${request.ator?.identidade} (${request.ator?.papel}).`,
       );
       return atualizado;
     },
@@ -507,6 +529,7 @@ export async function registerApiRoutes(
       const prazo = prazoAtual(inc);
       const checklist = montarChecklist(inc, prazo.status === 'vencido');
       const texto = gerarComunicacaoAnpd(inc, hojeEmBrasilia());
+      store.registrarAuditoria(inc.id, 'acesso', `Comunicação à ANPD lida por ${request.ator?.identidade} (${request.ator?.papel}).`);
       if (query.formato === 'texto') {
         return reply
           .header('Content-Type', 'text/plain; charset=utf-8')
@@ -546,6 +569,7 @@ export async function registerApiRoutes(
       const query = request.query as { formato?: string };
       const inc = exigirIncidente(store, params.id);
       const texto = gerarComunicacaoTitular(inc);
+      store.registrarAuditoria(inc.id, 'acesso', `Modelo ao titular lido por ${request.ator?.identidade} (${request.ator?.papel}).`);
       if (query.formato === 'texto') {
         return reply
           .header('Content-Type', 'text/plain; charset=utf-8')
@@ -671,6 +695,7 @@ export async function registerApiRoutes(
       const inc = exigirIncidente(store, params.id);
       const ev = store.buscarEvidencia(params.evidenciaId);
       if (!ev || ev.incidenteId !== inc.id) throw notFound();
+      store.registrarAuditoria(inc.id, 'acesso', `Evidência ${ev.nomeOriginal} baixada por ${request.ator?.identidade} (${request.ator?.papel}).`);
       const caminho = join(config.DATA_DIR, 'evidencias', inc.id, ev.sha256);
       const extensao =
         ev.tipoConteudo === 'application/pdf'
@@ -710,6 +735,7 @@ export async function registerApiRoutes(
       },
     },
     async (request) => {
+      store.registrarAuditoria(null, 'acesso', `Trilha de auditoria lida por ${request.ator?.identidade} (${request.ator?.papel}).`);
       const query = validar(AuditoriaQuerySchema, request.query);
       const { itens, total } = store.listarAuditoria(query);
       return { itens, total, limit: query.limit, offset: query.offset };
@@ -727,6 +753,15 @@ export async function registerApiRoutes(
     },
     async () => store.verificarCadeiaAuditoria(),
   );
+
+  app.get('/api/v1/metricas', {
+    schema: { tags: ['meta'], summary: 'Métricas operacionais (admin), sem dado de incidente',
+      response: { 200: { description: 'Métricas' } } },
+  }, async () => ({
+    servico: 'comunica-anpd', versao: '1.0.0',
+    uptimeSeconds: Math.round(process.uptime()), ...store.metricas(),
+    cadeiaAuditoriaIntegra: store.verificarCadeiaAuditoria().integra,
+  }));
 
   app.setErrorHandler((error: Error, request, reply) => {
     if (error instanceof ApiError) {

@@ -10,6 +10,17 @@ import type { FastifyInstance } from 'fastify';
 import { loadConfig, type AppConfig } from '../src/config.js';
 import { buildApp } from '../src/app.js';
 
+/** Tokens só de teste (nunca usados fora da suíte). */
+export const TOKENS_TESTE = {
+  admin: 'token-admin-somente-para-testes-0123456789',
+  operador: 'token-operador-somente-para-testes-012345',
+  leitor: 'token-leitor-somente-para-testes-01234567',
+} as const;
+export const API_TOKENS_TESTE =
+  `admin-teste:${TOKENS_TESTE.admin}:admin,` +
+  `operador-teste:${TOKENS_TESTE.operador}:operador,` +
+  `leitor-teste:${TOKENS_TESTE.leitor}:leitor`;
+
 export interface TestContext {
   app: FastifyInstance;
   config: AppConfig;
@@ -25,6 +36,7 @@ export async function startTestApp(overrides: Partial<AppConfig> = {}): Promise<
     DATA_DIR: dataDir,
     HOST: '127.0.0.1',
     PORT: 0,
+    API_TOKENS: API_TOKENS_TESTE,
     ...overrides,
   });
   const { app } = await buildApp(config);
@@ -128,13 +140,19 @@ export async function http(
   ctx: TestContext,
   method: string,
   path: string,
-  opts: { headers?: Record<string, string>; body?: Buffer | string } = {},
+  opts: {
+    headers?: Record<string, string>;
+    body?: Buffer | string;
+    /** Papel do token enviado (padrão admin); null = sem autenticação. */
+    papel?: keyof typeof TOKENS_TESTE | null;
+  } = {},
 ): Promise<HttpResult> {
-  const res = await fetch(`${ctx.baseUrl}${path}`, {
-    method,
-    headers: opts.headers,
-    body: opts.body,
-  });
+  const headers: Record<string, string> = { ...opts.headers };
+  const temAuth = Object.keys(headers).some((h) => h.toLowerCase() === 'authorization');
+  if (!temAuth && opts.papel !== null) {
+    headers.Authorization = `Bearer ${TOKENS_TESTE[opts.papel ?? 'admin']}`;
+  }
+  const res = await fetch(`${ctx.baseUrl}${path}`, { method, headers, body: opts.body });
   const bytes = Buffer.from(await res.arrayBuffer());
   const text = bytes.toString('utf8');
   return {

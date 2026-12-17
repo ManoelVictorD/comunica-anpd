@@ -58,9 +58,17 @@ Um único processo Node serve a API e o painel; a persistência é SQLite
 6. **Evidência guardada pelo SHA-256.** O nome enviado nunca vira caminho
    (B11); o download usa nome sanitizado. O hash é a identidade do arquivo
    e a prova de integridade ao mesmo tempo.
-7. **Sem autenticação embutida (por desenho).** A API é para rodar na rede
-   da empresa ou atrás de reverse proxy com chave de API. Auth caseira seria
-   pior que nenhuma (B1). Documentado como risco residual.
+7. **Autenticação Bearer de operador, fail-closed (17/12/2026).** A v1
+   nasceu sem auth ("atrás de proxy"); a análise de especialistas
+   (ESP-11/12/13) provou que quem alcançasse a porta lia comunicação de
+   incidente alheia — inaceitável num produto LGPD, e localhost não é
+   fronteira (A55). Correção: tokens por ambiente (`API_TOKENS`,
+   `identidade:segredo:papel`), papéis leitor/operador/admin, comparação
+   em tempo constante, freio de força bruta, auditoria de acesso.
+   Produção/fora de loopback sem token não sobe; loopback local gera
+   token efêmero impresso uma vez. Sem sessão/cookie (Bearer não tem
+   CSRF), sem segredo no repo, painel guarda o token só em
+   `sessionStorage`.
 8. **Sem exclusão de incidente na API.** O registro deve ser mantido por
    pelo menos 5 anos (Res. 15/2024). Apagar é decisão do operador do
    servidor, com backup antes.
@@ -70,7 +78,10 @@ Um único processo Node serve a API e o painel; a persistência é SQLite
 
 ## Fluxo principal
 
-1. O DPO registra o incidente (formulário ou `POST /api/v1/incidentes`).
+0. O operador entra com o token (painel) ou manda `Authorization: Bearer`
+   (API). Sem identidade válida, nenhuma rota com dado responde.
+1. O DPO registra o incidente (formulário ou `POST /api/v1/incidentes`,
+   com `Idempotency-Key` opcional contra retry duplicado).
    O servidor calcula o prazo e devolve o protocolo interno (`INC-AAAA-NNNN`).
 2. O DPO completa os campos; o checklist mostra o que falta dos 12 itens.
 3. Com o checklist completo, a transição para `comunicado_anpd` é liberada;
@@ -82,7 +93,7 @@ Um único processo Node serve a API e o painel; a persistência é SQLite
 
 ## Segurança (resumo — ver THREAT-MODEL.md)
 
-Zod em toda entrada; CSP por header sem `unsafe-inline`; rate limiting;
+Auth Bearer + papéis fail-closed; Zod em toda entrada; CSP por header sem `unsafe-inline`; rate limiting;
 timeout e limite de payload; erros genéricos; upload por magic bytes;
 SQLite parametrizado; Gitleaks + audit + Semgrep + CodeQL + Trivy + zizmor
 + actions.lock no CI; console do painel totalmente silencioso (A39).
@@ -94,4 +105,5 @@ Vitest, suíte em `tests/`: feriados (Páscoa/feriados conhecidos), prazo
 incidentes (CRUD, validação, máquina de estados, checklist), comunicação
 (12 itens no texto, .txt, modelo ao titular), evidências (hash, tipo por
 magic bytes, download) e adversário (XSS, SQLi, traversal, payload gigante,
-rate limiting, erro sem vazamento).
+rate limiting, erro sem vazamento) e autenticação (`auth.test.ts`: 401/403
+por endpoint, força bruta, fail-closed, auditoria de acesso).

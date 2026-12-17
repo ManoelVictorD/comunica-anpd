@@ -2,8 +2,8 @@
 #
 # Multi-stage: compila em Node 24 (alpine, tag exata verificada no
 # Docker Hub) e roda só com o necessário, como usuário não-root.
-# Nenhum segredo vai para a imagem: a API não usa chave de ninguém —
-# os dados ficam no SQLite local.
+# Nenhum segredo vai para a imagem: os tokens de operador (API_TOKENS)
+# entram só por ambiente em runtime; produção sem token não sobe.
 # A imagem base é fixada por digest (Scorecard Pinned-Dependencies):
 # node:24.24.0-alpine = sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
 # (manifest list, verificado em 10/12/2026 via registry Docker Hub).

@@ -5,8 +5,10 @@
  * mensagens do console. Qualquer mensagem (erro, warning, info ou log)
  * é falha.
  *
- * Uso: npm run console-check [-- url]
+ * Uso: PANEL_TOKEN=<token admin> npm run console-check [-- url]
  * O servidor precisa estar no ar (npm run dev ou docker-compose up).
+ * O painel exige token de operador: o script entra pelo gate de
+ * acesso com PANEL_TOKEN antes de interagir.
  */
 import { execSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
@@ -37,6 +39,13 @@ async function main(): Promise<void> {
   page.on('requestfailed', (req) => failures.push(sanitizeLog(`requestfailed: ${req.url()} (${req.failure()?.errorText ?? '?'})`)));
 
   await page.goto(url, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+
+  // Gate de acesso: entra com o token do operador (PANEL_TOKEN).
+  const token = process.env.PANEL_TOKEN;
+  if (!token) throw new Error('defina PANEL_TOKEN com o token de um operador admin');
+  await page.fill('#campo-token', token);
+  await page.click('#botao-acesso');
   await page.waitForTimeout(800);
 
   // Interação básica: calcular o prazo, trocar de aba e voltar.

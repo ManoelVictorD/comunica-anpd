@@ -1,7 +1,9 @@
 /**
  * Aplicação Fastify — montagem.
  *
- * Camadas aplicadas aqui (baseline): security headers via @fastify/helmet
+ * Camadas aplicadas aqui (baseline): autenticação Bearer + autorização
+ * por papel em toda rota com dado (src/auth.ts, fail-closed);
+ * security headers via @fastify/helmet
  * com CSP restritiva SEM 'unsafe-inline' (A7 — o painel não usa script
  * nem estilo inline); rate limiting global (B8); limite de payload e
  * timeout (A20); multipart com limite por arquivo (B11); request-id em
@@ -18,6 +20,14 @@ import rateLimit from '@fastify/rate-limit';
 import staticPlugin from '@fastify/static';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
+import {
+  FreioFalhasAuth,
+  autenticar,
+  papelExigido,
+  resolverAuth,
+  temPapel,
+  type Ator,
+} from './auth.js';
 import type { AppConfig } from './config.js';
 import { Store } from './db.js';
 import { registerApiRoutes } from './routes/api.js';
@@ -25,9 +35,21 @@ import { registerApiRoutes } from './routes/api.js';
 export interface BuiltApp {
   app: FastifyInstance;
   store: Store;
+  /** Token efêmero do boot local (imprimir uma vez); null se veio do ambiente. */
+  tokenEfemero: string | null;
+}
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    /** Operador autenticado (null nas rotas públicas). */
+    ator: Ator | null;
+  }
 }
 
 export async function buildApp(config: AppConfig): Promise<BuiltApp> {
+  // Fail-closed antes de abrir banco/porta: produção ou HOST fora de
+  // loopback sem API_TOKENS não sobe (src/auth.ts).
+  const auth = resolverAuth(config);
   const store = new Store(config.DATA_DIR);
   const app = Fastify({
     logger: config.NODE_ENV === 'test' ? false : { level: 'info' },
@@ -38,9 +60,8 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     trustProxy: false,
   });
 
-  // Trava anti DNS-rebinding (A55, auditoria quíntupla 15/12/2026): a API
-  // guarda incidentes/evidências sensíveis sem autenticação (desenho local),
-  // então Host fora de loopback (ou do HOST explicitamente configurado) e
+  // Trava anti DNS-rebinding (A55, auditoria quíntupla 15/12/2026): além
+  // da autenticação, Host fora de loopback (ou do HOST configurado) e
   // Origin não local são recusados antes de qualquer rota. Sem isso, um
   // domínio atacante resolvendo para 127.0.0.1 viraria "same-origin".
   app.addHook('onRequest', async (request, reply) => {
@@ -63,6 +84,46 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     }
     if (!hostOk || !originOk) {
       await reply.code(403).send({ erro: { codigo: 'ORIGEM_NAO_LOCAL', mensagem: 'Acesso apenas local.' } });
+    }
+  });
+
+  // Autenticação/autorização server-side em toda rota com dado
+  // (correção 17/12/2026): sem token válido = 401, papel insuficiente
+  // = 403, força bruta = 429. Só a casca do painel e /health são
+  // públicos — nenhum dado de incidente sai sem identidade. Toda
+  // negação entra na trilha de auditoria (sem o segredo, só IP/rota).
+  app.decorateRequest('ator', null);
+  const freioAuth = new FreioFalhasAuth(config.RATE_LIMIT_AUTH_FAILURES_PER_MIN);
+  app.addHook('onRequest', async (request, reply) => {
+    const exigido = papelExigido(request.method, request.url);
+    if (exigido === null) return;
+    const rota = request.url.split('?')[0];
+    const ator = autenticar(auth.credenciais, request.headers.authorization);
+    if (!ator) {
+      // Freio de força bruta só pune credencial inválida: operador
+      // legítimo atrás do mesmo IP (NAT) nunca fica trancado fora.
+      if (freioAuth.bloqueado(request.ip)) {
+        store.registrarAuditoria(null, 'acesso_bloqueado', `IP ${request.ip} bloqueado por falhas de autenticação em ${request.method} ${rota}.`);
+        await reply.code(429).header('Retry-After', '60').send({
+          erro: { codigo: 'MUITAS_FALHAS_AUTH', mensagem: 'Muitas tentativas de autenticação. Aguarde um minuto.' },
+        });
+        return;
+      }
+      freioAuth.registrarFalha(request.ip);
+      store.registrarAuditoria(null, 'acesso_negado', `Sem credencial válida: ${request.method} ${rota} de ${request.ip}.`);
+      request.log.warn({ rota, metodo: request.method }, 'acesso negado: sem credencial válida');
+      await reply.code(401).header('WWW-Authenticate', 'Bearer realm="comunica-anpd"').send({
+        erro: { codigo: 'NAO_AUTENTICADO', mensagem: 'Autenticação obrigatória: envie Authorization: Bearer <token do operador>.' },
+      });
+      return;
+    }
+    request.ator = ator;
+    if (!temPapel(ator, exigido)) {
+      store.registrarAuditoria(null, 'acesso_negado', `Papel ${ator.papel} de ${ator.identidade} insuficiente para ${request.method} ${rota} (exige ${exigido}).`);
+      request.log.warn({ rota, metodo: request.method, identidade: ator.identidade }, 'acesso negado: papel insuficiente');
+      await reply.code(403).send({
+        erro: { codigo: 'SEM_PERMISSAO', mensagem: `Seu papel (${ator.papel}) não permite esta ação; exige ${exigido}.` },
+      });
     }
   });
 
@@ -106,11 +167,21 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
       info: {
         title: 'comunica-anpd — API de comunicação de incidente à ANPD',
         description:
-          'Monta a comunicação de incidente de segurança à ANPD (LGPD art. 48, Resolução CD/ANPD nº 15/2024): campos obrigatórios, prazo de 3 dias úteis com feriados nacionais, modelo de comunicação ao titular e registro de evidências com hash. Tudo local, sem envio de dados.',
+          'Monta a comunicação de incidente de segurança à ANPD (LGPD art. 48, Resolução CD/ANPD nº 15/2024): campos obrigatórios, prazo de 3 dias úteis com feriados nacionais, modelo de comunicação ao titular e registro de evidências com hash. Tudo local, sem envio de dados. Toda rota exige token Bearer de operador (API_TOKENS): leitor lê, operador escreve, admin vê auditoria/métricas.',
         version: '1.0.0',
         license: { name: 'MIT', url: 'https://opensource.org/licenses/MIT' },
       },
       servers: [{ url: 'http://127.0.0.1:3000', description: 'Local (padrão do docker-compose)' }],
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            description: 'Token do operador configurado em API_TOKENS (identidade:segredo:papel).',
+          },
+        },
+      },
+      security: [{ bearerAuth: [] }],
       tags: [
         { name: 'prazo', description: 'Cálculo do prazo em dias úteis e feriados' },
         { name: 'risco', description: 'Avaliação do risco relevante (art. 5º)' },
@@ -145,5 +216,5 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     done();
   });
 
-  return { app, store };
+  return { app, store, tokenEfemero: auth.tokenEfemero };
 }
