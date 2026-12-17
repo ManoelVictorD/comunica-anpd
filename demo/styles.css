@@ -371,3 +371,5 @@ h1,h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.02em}
 section,article,.card,.cartao{border-radius:2px}
 button,.botao{border-radius:2px}
 header{border-bottom:4px solid #134e4a}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

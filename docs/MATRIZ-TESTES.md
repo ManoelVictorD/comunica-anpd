@@ -80,3 +80,13 @@ a margem a cada passada. Axe/visual-regression/monolito de interface
   remoto da hora (parent do push = HEAD confirmado); snapshot velho nunca
   editado.
 
+
+Correção auditoria quíntupla 17/12/2026 (frente D): monolito dividido —
+`demo/demo.js` (974 linhas) virou `demo/demo-core.js` (629, núcleo puro) +
+`demo/demo.js` (358, interface, re-exporta o núcleo; testes da demo
+inalterados verdes); axe real `scripts/axe-check.mjs` (axe-core no
+Chromium sobre a demo, critical/serious reprovam; moderate/minor achados
+corrigidos: landmark da faixa e th de ações); regressão visual
+`scripts/visual-regression.mjs --serve demo` (desktop/tablet/mobile, diff
+contra `tests/visual-baselines/`); estados carregando/vazio/erro em
+`tests/estados-ui.test.ts`. Screenshots olhados: sem sobreposição/corte.

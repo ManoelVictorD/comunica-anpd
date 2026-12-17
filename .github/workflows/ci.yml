@@ -187,6 +187,18 @@ jobs:
           CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: npm run console-check:demo
 
+      # Regressão visual + QA desktop/tablet/mobile (A85/A94) e axe real
+      # (A84): screenshot com diff contra baseline versionada e violações
+      # critical/serious reprovam.
+      - name: Regressão visual 3 viewports (A85/A94)
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: npm run visual-regression
+      - name: Acessibilidade axe-core (A84)
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: npm run axe-check
+
   trivy:
     name: Trivy (filesystem + imagem Docker)
     runs-on: ubuntu-latest

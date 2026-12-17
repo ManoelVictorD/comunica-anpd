@@ -13,9 +13,9 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="faixa-demo" role="note">
+<aside class="faixa-demo" aria-label="Aviso de demonstração">
   <p><strong>MODO DEMONSTRAÇÃO</strong> — todos os dados desta página são <strong>fictícios</strong>. Nada é enviado, nada é salvo, não há backend: a calculadora roda no seu navegador e o incidente de exemplo já vem preenchido.</p>
-</div>
+</aside>
 
 <header class="topo">
   <div class="topo-interno">
@@ -227,7 +227,7 @@
     <div class="tabela-rolagem">
       <table class="tabela">
         <thead>
-          <tr><th>Protocolo</th><th>Título</th><th>Conhecimento</th><th>Prazo</th><th>Status</th><th></th></tr>
+          <tr><th>Protocolo</th><th>Título</th><th>Conhecimento</th><th>Prazo</th><th>Status</th><th><span class="sr-only">Ações</span></th></tr>
         </thead>
         <tbody id="tabela-incidentes">
           <tr><td colspan="6">Carregando…</td></tr>
