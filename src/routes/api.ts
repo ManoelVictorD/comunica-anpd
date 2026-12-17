@@ -266,15 +266,13 @@ export async function registerApiRoutes(
           throw badRequest('IDEMPOTENCY_KEY_INVALIDA', 'Idempotency-Key deve ter 8–200 caracteres.');
         }
         chaveHash = createHash('sha256').update(chaveBruta, 'utf8').digest('hex');
-        const existente = store.buscarIdempotente(chaveHash, request.ator?.identidade ?? '');
-        if (existente) return reply.status(200).send(existente);
       }
       const dados = validar(CriarIncidenteSchema, request.body);
       const prazo = calcularPrazo({
         dataConhecimento: dados.dataConhecimento,
         pequenoPorte: dados.pequenoPorte ?? false,
       });
-      const criado = store.criarIncidente({
+      const { incidente: criado, repetido } = store.criarIncidente({
         titulo: dados.titulo,
         descricao: dados.descricao,
         causaPrincipal: dados.causaPrincipal ?? null,
@@ -306,10 +304,8 @@ export async function registerApiRoutes(
         status: 'rascunho',
         protocoloAnpd: null,
         dataLimite: prazo.dataLimite,
-      });
-      if (chaveHash) {
-        store.registrarIdempotencia(chaveHash, request.ator?.identidade ?? '', criado.id);
-      }
+      }, chaveHash ? { chaveHash, identidade: request.ator?.identidade ?? '' } : undefined);
+      if (repetido) return reply.status(200).send(criado);
       store.registrarAuditoria(criado.id, 'acesso', `Incidente criado por ${request.ator?.identidade} (${request.ator?.papel}).`);
       return reply.status(201).send(criado);
     },

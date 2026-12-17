@@ -635,6 +635,16 @@
         }
       });
   });
+  document.getElementById('link-openapi').addEventListener('click', function () {
+    if (!tokenAtual()) { mostrarGate('Entre com o token para baixar a especificação OpenAPI.'); return; }
+    baixarAutenticado('/api/v1/openapi.json', 'openapi.json')
+      .catch(function (erro) { window.alert(erro.message); });
+  });
+  document.getElementById('link-docs').addEventListener('click', function () {
+    if (!tokenAtual()) { mostrarGate('Entre com o token para ver a documentação da API.'); return; }
+    baixarAutenticado('/api/v1/openapi.json', 'openapi.json')
+      .catch(function (erro) { window.alert(erro.message); });
+  });
   document.getElementById('botao-sair').addEventListener('click', function () {
     mostrarGate('Sessão encerrada nesta aba.');
   });

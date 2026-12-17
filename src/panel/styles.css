@@ -346,3 +346,8 @@ pre.texto-comunicacao {
   margin: 0 0 14px; color: var(--tinta-suave); font-size: 0.9rem;
 }
 @media (max-width: 640px) { .acesso-cartao { padding: 16px; } }
+
+.link-botao {
+  background: none; border: none; padding: 0; cursor: pointer;
+  color: #f6f1e7; font: inherit; font-size: 0.9rem; text-decoration: underline;
+}

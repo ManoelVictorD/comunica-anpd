@@ -107,6 +107,24 @@ describe('sem autenticação: 401 em todo endpoint sensível', () => {
     expect((await http(ctx, 'GET', '/api/v1/nao-existe')).status).toBe(404);
   });
 
+  it('caminho codificado/variação não escapa da autenticação nem do papel', async () => {
+    for (const caminho of [
+      '/api%2Fv1%2Fincidentes',
+      '/api/v1/auditoria/',
+      '/api/v1/metricas/',
+      '/API/V1/INCIDENTES',
+      '/api/v1/incidentes?token=qualquer',
+    ]) {
+      const sem = await http(ctx, 'GET', caminho, { papel: null });
+      expect(sem.status, caminho).toBe(401);
+      const leitor = await http(ctx, 'GET', caminho, { papel: 'leitor' });
+      expect(leitor.text, caminho).not.toContain('acesso_negado');
+      if (caminho.includes('auditoria') || caminho.includes('metricas')) {
+        expect([403, 404], caminho).toContain(leitor.status);
+      }
+    }
+  });
+
   it('/health e a casca do painel seguem públicos, sem dado', async () => {
     const health = await http(ctx, 'GET', '/health', { papel: null });
     expect(health.status).toBe(200);

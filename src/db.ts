@@ -242,7 +242,8 @@ export class Store {
 
   criarIncidente(
     dados: Omit<Incidente, 'id' | 'protocolo' | 'criadoEm' | 'atualizadoEm'>,
-  ): Incidente {
+    idempotencia?: { chaveHash: string; identidade: string },
+  ): { incidente: Incidente; repetido: boolean } {
     const id = randomUUID();
     const ano = Number.parseInt(dados.dataConhecimento.slice(0, 4), 10);
     const protocolo = this.proximoProtocolo(ano);
@@ -270,7 +271,14 @@ export class Store {
         @status, @protocoloAnpd, @dataLimite, @criadoEm, @atualizadoEm
       )`,
     );
+    let repetido: Incidente | null = null;
     const transacao = this.db.transaction(() => {
+      if (idempotencia) {
+        // Checagem + criação + registro na MESMA transação: retry
+        // concorrente com a mesma chave não duplica o incidente.
+        repetido = this.buscarIdempotente(idempotencia.chaveHash, idempotencia.identidade);
+        if (repetido) return;
+      }
       inserir.run({
         id,
         protocolo,
@@ -309,11 +317,15 @@ export class Store {
         atualizadoEm: agora,
       });
       this.registrarAuditoria(id, 'incidente_criado', `Protocolo ${protocolo} criado.`);
+      if (idempotencia) {
+        this.registrarIdempotencia(idempotencia.chaveHash, idempotencia.identidade, id);
+      }
     });
     transacao();
+    if (repetido) return { incidente: repetido, repetido: true };
     const criado = this.buscarIncidente(id);
     if (!criado) throw new Error('incidente não encontrado após criar');
-    return criado;
+    return { incidente: criado, repetido: false };
   }
 
   buscarIncidente(id: string): Incidente | null {

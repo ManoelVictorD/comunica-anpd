@@ -103,7 +103,10 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
       // Freio de força bruta só pune credencial inválida: operador
       // legítimo atrás do mesmo IP (NAT) nunca fica trancado fora.
       if (freioAuth.bloqueado(request.ip)) {
-        store.registrarAuditoria(null, 'acesso_bloqueado', `IP ${request.ip} bloqueado por falhas de autenticação em ${request.method} ${rota}.`);
+        // Sem gravar na trilha: repetir o bloqueio não pode virar
+        // inundação do banco. A negação que estourou o freio já está
+        // auditada; daqui em diante é só log + 429.
+        request.log.warn({ rota, metodo: request.method }, 'acesso bloqueado: freio de força bruta');
         await reply.code(429).header('Retry-After', '60').send({
           erro: { codigo: 'MUITAS_FALHAS_AUTH', mensagem: 'Muitas tentativas de autenticação. Aguarde um minuto.' },
         });
