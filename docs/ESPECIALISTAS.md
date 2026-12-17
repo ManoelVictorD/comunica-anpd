@@ -85,7 +85,7 @@ erro/vazio/carregando mantidos e exercitados pela suíte.
 | ESP-09 IoT/embarcado | N/A | Sem hardware/firmware — superfície inexistente |
 | ESP-10 Cloud/DevOps/SRE | PASSA | Docker digest fixado, compose fail-closed sem token, CI bloqueante |
 | ESP-11 Segurança ofensiva | PASSA | 401/403/429 por endpoint provados em `tests/auth.test.ts`; anti DNS-rebinding |
-| ESP-12 Segurança defensiva/AppSec | PASSA | Zod, CSP sem unsafe-inline, magic bytes, HMAC+pepper, freio de força bruta |
+| ESP-12 Segurança defensiva/AppSec | PASSA | Zod, CSP sem unsafe-inline, magic bytes, scrypt com sal por credencial, freio de força bruta |
 | ESP-13 Privacidade/LGPD/governança IA | PASSA | Minimização, auditoria de acesso com identidade, sem envio externo |
 | ESP-14 QA todas as camadas | PASSA | 129 testes, cobertura acima do piso, adversário, fuzz, mutação no CI |
 | ESP-15 Performance | PASSA | Orçamento de performance no CI, payload/timeout limitados |

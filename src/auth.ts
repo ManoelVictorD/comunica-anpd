@@ -18,11 +18,11 @@
  * vez no stderr do processo (nunca em arquivo). Produção ou HOST fora
  * de loopback sem token configurado = processo não sobe.
  *
- * Comparação em tempo constante sobre HMAC dos segredos, iterando
+ * Comparação em tempo constante sobre scrypt dos segredos, iterando
  * todas as identidades (sem vazar qual casou nem o tamanho). O segredo
  * nunca é logado, auditado ou devolvido em resposta.
  */
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { AppConfig } from './config.js';
 
 export type Papel = 'leitor' | 'operador' | 'admin';
@@ -35,7 +35,8 @@ export interface Ator {
 interface Credencial {
   identidade: string;
   papel: Papel;
-  /** HMAC do segredo com pepper do processo — o segredo não fica guardado. */
+  /** scrypt do segredo com sal próprio — o segredo não fica guardado. */
+  sal: Buffer;
   hash: Buffer;
 }
 
@@ -50,13 +51,18 @@ const IDENTIDADE_RE = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const SEGREDO_MIN = 32;
 const SEGREDO_MAX = 512;
 
-// Pepper aleatório por processo: o que fica em memória é o HMAC do
-// segredo (token de alta entropia, 32+ caracteres — não é senha humana;
-// HMAC+pepper protege mesmo um vazamento de memória do processo).
-const PEPPER = randomBytes(32);
+// KDF de verdade (scrypt, sal por credencial): mesmo sendo token de
+// alta entropia (32+ caracteres, não senha humana), nada de hash
+// rápido guardado — vazamento de memória não vira dicionário offline.
+const SCRYPT = { N: 16_384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 
-function hashSegredo(segredo: string): Buffer {
-  return createHmac('sha256', PEPPER).update(segredo, 'utf8').digest();
+function hashSegredo(segredo: string, sal: Buffer): Buffer {
+  return scryptSync(segredo, sal, 64, SCRYPT);
+}
+
+function novaCredencial(identidade: string, segredo: string, papel: Papel): Credencial {
+  const sal = randomBytes(16);
+  return { identidade, papel, sal, hash: hashSegredo(segredo, sal) };
 }
 
 export function ehLoopback(host: string): boolean {
@@ -88,13 +94,16 @@ export function analisarTokens(bruto: string): Credencial[] {
     if (papel !== 'leitor' && papel !== 'operador' && papel !== 'admin') {
       throw new Error(`API_TOKENS inválido: papel "${papel}" de "${identidade}" deve ser leitor, operador ou admin.`);
     }
-    const hash = hashSegredo(segredo);
-    if (hashes.has(hash.toString('hex'))) {
+    // Mesmo segredo em duas identidades: detectado por HMAC de
+    // comparação transitório (não fica guardado), antes do scrypt.
+    const impressao = createHmac('sha256', 'comunica-anpd-deteccao-duplicado')
+      .update(segredo, 'utf8').digest('hex');
+    if (hashes.has(impressao)) {
       throw new Error('API_TOKENS inválido: dois operadores com o mesmo segredo — um segredo por identidade.');
     }
     identidades.add(identidade);
-    hashes.add(hash.toString('hex'));
-    credenciais.push({ identidade, papel, hash });
+    hashes.add(impressao);
+    credenciais.push(novaCredencial(identidade, segredo, papel));
   }
   if (credenciais.length === 0) {
     throw new Error('API_TOKENS inválido: nenhuma credencial configurada.');
@@ -121,7 +130,7 @@ export function resolverAuth(config: AppConfig): AuthResolvida {
   }
   const tokenEfemero = randomBytes(32).toString('hex');
   return {
-    credenciais: [{ identidade: 'local-efemero', papel: 'admin', hash: hashSegredo(tokenEfemero) }],
+    credenciais: [novaCredencial('local-efemero', tokenEfemero, 'admin')],
     tokenEfemero,
   };
 }
@@ -131,6 +140,12 @@ export function resolverAuth(config: AppConfig): AuthResolvida {
  * Retorna o ator ou null (ausente/malformado/desconhecido — mesma
  * resposta para todos, sem oráculo de enumeração).
  */
+// Cache de autenticação bem-sucedida (5 min, teto de entradas): sem
+// ele, cada requisição pagaria um scrypt — custo vira vetor de DoS.
+// A chave é HMAC com pepper do processo; o segredo não fica em claro.
+const PEPPER_CACHE = randomBytes(32);
+const cacheAuth = new Map<string, { ator: Ator; expiraEm: number }>();
+
 export function autenticar(
   credenciais: Credencial[],
   cabecalho: string | string[] | undefined,
@@ -138,12 +153,19 @@ export function autenticar(
   if (typeof cabecalho !== 'string') return null;
   const casamento = /^Bearer[ \t]+(\S+)$/i.exec(cabecalho.trim());
   if (!casamento) return null;
-  const apresentado = hashSegredo(casamento[1] as string);
+  const segredo = casamento[1] as string;
+  const chaveCache = createHmac('sha256', PEPPER_CACHE).update(segredo, 'utf8').digest('hex');
+  const emCache = cacheAuth.get(chaveCache);
+  if (emCache && emCache.expiraEm > Date.now()) return emCache.ator;
   let ator: Ator | null = null;
   for (const credencial of credenciais) {
-    if (timingSafeEqual(apresentado, credencial.hash)) {
+    if (timingSafeEqual(hashSegredo(segredo, credencial.sal), credencial.hash)) {
       ator = { identidade: credencial.identidade, papel: credencial.papel };
     }
+  }
+  if (ator) {
+    if (cacheAuth.size >= 1024) cacheAuth.clear();
+    cacheAuth.set(chaveCache, { ator, expiraEm: Date.now() + 5 * 60_000 });
   }
   return ator;
 }
