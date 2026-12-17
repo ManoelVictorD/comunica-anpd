@@ -8,7 +8,7 @@
 # node:24.24.0-alpine = sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
 # (manifest list, verificado em 10/12/2026 via registry Docker Hub).
 # O Dependabot (ecossistema docker) mantém o digest atualizado.
-FROM node:24.24.0-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS build
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
 
 WORKDIR /app
 # Ferramentas de build nativo (better-sqlite3) — só nesta etapa.
@@ -20,7 +20,7 @@ COPY src ./src
 COPY scripts ./scripts
 RUN npm run build
 
-FROM node:24.24.0-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS runtime
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
