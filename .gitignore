@@ -5,3 +5,4 @@ coverage/
 .tmp-openapi/
 *.log
 .DS_Store
+visual-actual/

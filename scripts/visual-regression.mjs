@@ -27,6 +27,7 @@ const BLOCO = 16; // px por bloco do diff
 const LIMIAR_BLOCO = 18; // diferença média de canal p/ bloco contar divergente
 const MAX_DIVERGENTE = 0.03; // fração máxima de blocos divergentes vs baseline
 const BASELINES = join(process.cwd(), 'tests', 'visual-baselines');
+const ACTUAL = join(process.cwd(), 'visual-actual'); // artefato do CI p/ revisar/atualizar baseline no ambiente do runner
 const atualizar = process.argv.includes('--update-baselines');
 
 function findChromium() {
@@ -148,6 +149,7 @@ const executablePath = findChromium();
 if (!executablePath) { console.error('FALHOU: Chromium não encontrado (defina CHROMIUM_EXECUTABLE).'); process.exit(2); }
 
 mkdirSync(BASELINES, { recursive: true });
+mkdirSync(ACTUAL, { recursive: true });
 const falhas = [];
 let browser;
 try {
@@ -171,6 +173,7 @@ try {
     if (qa.overflow > 1) falhas.push(`${vp.nome}: overflow horizontal de ${qa.overflow}px`);
     if (qa.h1 === 0 || qa.texto < 50) falhas.push(`${vp.nome}: tela não montou (h1=${qa.h1}, texto=${qa.texto})`);
     if (mensagens.length) falhas.push(`${vp.nome}: console não silencioso: ${mensagens.join(' | ')}`);
+    writeFileSync(join(ACTUAL, `${vp.nome}.png`), shot);
     const baselinePath = join(BASELINES, `${vp.nome}.png`);
     if (atualizar) {
       writeFileSync(baselinePath, shot);
