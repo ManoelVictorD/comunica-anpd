@@ -73,7 +73,6 @@ export function ehLoopback(host: string): boolean {
 export function analisarTokens(bruto: string): Credencial[] {
   const credenciais: Credencial[] = [];
   const identidades = new Set<string>();
-  const hashes = new Set<string>();
   for (const entrada of bruto.split(',')) {
     const partes = entrada.trim().split(':');
     if (partes.length !== 3) {
@@ -94,15 +93,16 @@ export function analisarTokens(bruto: string): Credencial[] {
     if (papel !== 'leitor' && papel !== 'operador' && papel !== 'admin') {
       throw new Error(`API_TOKENS inválido: papel "${papel}" de "${identidade}" deve ser leitor, operador ou admin.`);
     }
-    // Mesmo segredo em duas identidades: detectado por HMAC de
-    // comparação transitório (não fica guardado), antes do scrypt.
-    const impressao = createHmac('sha256', 'comunica-anpd-deteccao-duplicado')
-      .update(segredo, 'utf8').digest('hex');
-    if (hashes.has(impressao)) {
-      throw new Error('API_TOKENS inválido: dois operadores com o mesmo segredo — um segredo por identidade.');
+    // Mesmo segredo em duas identidades: detectado comparando o
+    // scrypt do segredo contra as credenciais já aceitas — nenhum
+    // hash rápido do segredo é calculado nem guardado (CodeQL
+    // js/insufficient-password-hash / Semgrep hardcoded-hmac-key).
+    for (const existente of credenciais) {
+      if (timingSafeEqual(hashSegredo(segredo, existente.sal), existente.hash)) {
+        throw new Error('API_TOKENS inválido: dois operadores com o mesmo segredo — um segredo por identidade.');
+      }
     }
     identidades.add(identidade);
-    hashes.add(impressao);
     credenciais.push(novaCredencial(identidade, segredo, papel));
   }
   if (credenciais.length === 0) {
