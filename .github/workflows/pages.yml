@@ -43,7 +43,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts && npm rebuild better-sqlite3
 
       # A demo só publica se os testes passarem — inclusive os que
       # comparam a lógica da demo com o domínio real (tests/demo.test.ts).

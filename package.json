@@ -47,7 +47,9 @@
     "test:mutation": "node scripts/mutation-check.mjs",
     "test:performance": "node scripts/performance-budget.mjs",
     "visual-regression": "node scripts/visual-regression.mjs --serve demo",
-    "axe-check": "node scripts/axe-check.mjs"
+    "axe-check": "node scripts/axe-check.mjs",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "type": "module",
   "version": "1.0.0"
