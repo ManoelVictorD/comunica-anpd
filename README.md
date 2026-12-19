@@ -4,6 +4,10 @@ Monta a comunicação de incidente de segurança à **ANPD** — campos obrigat�
 
 > **Base legal:** art. 48 da LGPD (Lei nº 13.709/2018) e o Regulamento de Comunicação de Incidente de Segurança, aprovado pela **Resolução CD/ANPD nº 15, de 24 de abril de 2024**. Em 2026 a ANPD já recebeu **971 avisos de incidente**, contra 395 em 2025.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## A dor
 
 Uma empresa sofre um incidente de segurança e tem **3 dias úteis** para comunicar à ANPD — e não sabe o que a comunicação tem que conter nem quando o prazo vence. Perder o prazo agrava a sanção; comunicar incompleto não cumpre o art. 48. Este projeto resolve as três perguntas na primeira hora do incidente:
