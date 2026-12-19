@@ -39,6 +39,8 @@ jobs:
           node-version: "24.24.0"
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Rebuild nativo explicito (better-sqlite3)
+        run: npm rebuild better-sqlite3
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
@@ -172,6 +174,8 @@ jobs:
           node-version: "24.24.0"
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Rebuild nativo explicito (better-sqlite3)
+        run: npm rebuild better-sqlite3
       # O Chrome vem pré-instalado no runner (ubuntu-latest). O script usa
       # o Playwright (playwright-core, devDependency) com esse binário —
       # nenhum navegador é baixado no CI.
@@ -281,6 +285,8 @@ jobs:
           node-version: 24.24.0
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Rebuild nativo explicito (better-sqlite3)
+        run: npm rebuild better-sqlite3
       - name: Confirmar Chrome pré-instalado no runner
         run: |
           command -v google-chrome || command -v chromium || command -v chromium-browser || { echo "Chrome/Chromium não encontrado no runner"; exit 1; }

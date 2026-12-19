@@ -4,7 +4,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 function buscarIndex(d, prof=0) { if (prof>3) return null; for (const n of readdirSync(d)) { if (['node_modules','.git','dist','coverage'].includes(n)) continue; const p=d+'/'+n; try { if (statSync(p).isDirectory()) { const r=buscarIndex(p,prof+1); if (r) return r; } else if (n==='index.html') return p; } catch {} } return null; }
 const alvo = ['index.html','public/index.html','web/index.html','demo/index.html'].find(existsSync) || buscarIndex('.');
 if (!alvo) { console.error('sem index.html'); process.exit(1); }
-let html = readFileSync(alvo, 'utf8');
+let html = (readFileSync(alvo, 'utf8') + (existsSync(alvo.replace(/index\.html$/, 'elevacao-a11y.css')) ? readFileSync(alvo.replace(/index\.html$/, 'elevacao-a11y.css'), 'utf8') : ''));
 for (const m of html.matchAll(/href="\.?\/?([^"]+\.css)"/g)) { const cssLinkado=[m[1],'src/'+m[1].split('/').pop()].find(existsSync); if (cssLinkado) html += readFileSync(cssLinkado,'utf8'); }
 for (const todosCss of ['src/styles.css','src/index.css','demo/styles.css','web/styles.css','styles.css']) if (existsSync(todosCss)) html += readFileSync(todosCss,'utf8');
 const erros = [];
