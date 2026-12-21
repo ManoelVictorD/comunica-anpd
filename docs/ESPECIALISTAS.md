@@ -87,7 +87,7 @@ erro/vazio/carregando mantidos e exercitados pela suíte.
 | ESP-11 Segurança ofensiva | PASSA | 401/403/429 por endpoint provados em `tests/auth.test.ts`; anti DNS-rebinding |
 | ESP-12 Segurança defensiva/AppSec | PASSA | Zod, CSP sem unsafe-inline, magic bytes, scrypt com sal por credencial, freio de força bruta |
 | ESP-13 Privacidade/LGPD/governança IA | PASSA | Minimização, auditoria de acesso com identidade, sem envio externo |
-| ESP-14 QA todas as camadas | PASSA | 129 testes, cobertura acima do piso, adversário, fuzz, mutação no CI |
+| ESP-14 QA todas as camadas | PASSA | 129 testes, cobertura acima do piso, adversário, fuzz, mutação no CI | resolução ESP-14 2026-12-21: 16 linhas GAP da MATRIZ-TESTES fechadas (10 teste novo no CI, 4 evidência existente citada, 2 N/A por superfície); matriz sem GAP.
 | ESP-15 Performance | PASSA | Orçamento de performance no CI, payload/timeout limitados |
 | ESP-16 Acessibilidade | PASSA | Axe no CI, labels/foco, gate com label e erro visível |
 | ESP-17 Código limpo | PASSA | Lint/typecheck bloqueantes, monolito ≤800 linhas guardado por teste |
