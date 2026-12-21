@@ -58,12 +58,12 @@ describe("ESP-14 carga/estresse/soak/spike sobre o artefato servido", () => {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       res.end(corpo);
     });
-    await new Promise((r) => servidor.listen(0, "127.0.0.1", r));
+    await new Promise<void>((r) => servidor.listen(0, "127.0.0.1", r));
     base = `http://127.0.0.1:${String((servidor.address() as { port: number }).port)}`;
   });
-  afterAll(async () => { await new Promise((r) => servidor.close(r)); });
-  async function rajada(total, concorrencia) {
-    const tempos = []; let erros = 0; let proximo = 0;
+  afterAll(async () => { await new Promise<void>((r) => servidor.close(() => r())); });
+  async function rajada(total: number, concorrencia: number) {
+    const tempos: number[] = []; let erros = 0; let proximo = 0;
     async function trabalhador() {
       while (proximo < total) {
         proximo += 1;
@@ -108,7 +108,7 @@ describe("ESP-14 carga/estresse/soak/spike sobre o artefato servido", () => {
 
 describe("ESP-14 snapshot estrutural", () => {
   it("estrutura da pagina igual ao snapshot versionado", () => {
-    const snap = JSON.parse(ler(CFG.snapshotFile));
+    const snap = JSON.parse(ler(CFG.snapshotFile ?? ""));
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]).sort();
     const titulos = [...html.matchAll(/<h([1-6])[^>]*>([^<]*)</g)]
       .map((m) => `h${m[1]}:${m[2].trim()}`);
