@@ -63,9 +63,8 @@
         "parameters": [
           {
             "schema": {
-              "type": "integer",
-              "minimum": 2000,
-              "maximum": 2100
+              "type": "string",
+              "pattern": "^[0-9]{4}$"
             },
             "in": "query",
             "name": "ano",
@@ -484,10 +483,8 @@
           },
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
+              "type": "string",
+              "pattern": "^[0-9]+$"
             },
             "in": "query",
             "name": "limit",
@@ -495,9 +492,8 @@
           },
           {
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
+              "type": "string",
+              "pattern": "^[0-9]+$"
             },
             "in": "query",
             "name": "offset",
@@ -1052,10 +1048,8 @@
           },
           {
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 50
+              "type": "string",
+              "pattern": "^[0-9]+$"
             },
             "in": "query",
             "name": "limit",
@@ -1063,9 +1057,8 @@
           },
           {
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0
+              "type": "string",
+              "pattern": "^[0-9]+$"
             },
             "in": "query",
             "name": "offset",

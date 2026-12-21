@@ -58,6 +58,12 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     connectionTimeout: config.REQUEST_TIMEOUT_MS,
     keepAliveTimeout: 5000,
     trustProxy: false,
+    // AUD-06 21/12/2026: o padrão do Fastify (ajv coerceTypes +
+    // removeAdditional) coagia "10" para 10 e apagava campo
+    // desconhecido ANTES do Zod strict — contrato furado em silêncio.
+    // Sem coerção nem remoção: tipo errado e campo extra são 400.
+    // Querystring chega como texto e é coagida/validada no Zod.
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false, useDefaults: false } },
   });
 
   // Trava anti DNS-rebinding (A55, auditoria quíntupla 15/12/2026): além

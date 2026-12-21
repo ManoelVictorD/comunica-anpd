@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 import { TIPOS_INCIDENTE, VALORES_CATEGORIA } from './domain/incidente.js';
-import { parseDataCivil } from './domain/feriados.js';
+import { hojeEmBrasilia, parseDataCivil } from './domain/feriados.js';
 
 /* A regex rejeita caracteres de controle em texto livre (A9) — os
    caracteres de controle são o ponto da expressão, não um acidente. */
@@ -141,15 +141,31 @@ const IncidenteBaseSchema = z
   })
   .strict();
 
+// AUD-06 21/12/2026: conhecimento no futuro era aceito (201) e o
+// prazo legal nascia calculado a partir de uma data que ainda não
+// aconteceu. Incidente se conhece hoje ou antes — nunca depois.
+const conhecimentoNaoFuturo = (v: { dataConhecimento?: string }) =>
+  v.dataConhecimento === undefined || v.dataConhecimento <= hojeEmBrasilia();
+const MSG_CONHECIMENTO_FUTURO =
+  'A data do conhecimento não pode estar no futuro.';
+
 export const CriarIncidenteSchema = IncidenteBaseSchema.refine(checarDatas, {
   message: 'A data da ocorrência não pode ser posterior à data do conhecimento.',
   path: ['dataOcorrencia'],
+}).refine(conhecimentoNaoFuturo, {
+  message: MSG_CONHECIMENTO_FUTURO,
+  path: ['dataConhecimento'],
 });
 
-export const AtualizarIncidenteSchema = IncidenteBaseSchema.partial().refine(checarDatas, {
-  message: 'A data da ocorrência não pode ser posterior à data do conhecimento.',
-  path: ['dataOcorrencia'],
-});
+export const AtualizarIncidenteSchema = IncidenteBaseSchema.partial()
+  .refine(checarDatas, {
+    message: 'A data da ocorrência não pode ser posterior à data do conhecimento.',
+    path: ['dataOcorrencia'],
+  })
+  .refine(conhecimentoNaoFuturo, {
+    message: MSG_CONHECIMENTO_FUTURO,
+    path: ['dataConhecimento'],
+  });
 
 export const TransicaoSchema = z
   .object({

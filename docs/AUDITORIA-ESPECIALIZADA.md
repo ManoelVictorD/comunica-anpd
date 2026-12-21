@@ -60,3 +60,15 @@ inventado nesta passada focada em layout.
 | AUD-07 full-stack integração | PASSA (mantido) | Fluxo principal intacto na captura local. |
 | AUD-08 arsenal/referências | PASSA (mantido) | Correção segue A149 (matriz de larguras) sem molde novo. |
 | AUD-09 cético independente | PASSA | Re-medição pós-correção nas 5 larguras contra o erro nomeado; nenhum culpado fora de contêiner rolável. |
+
+## Varredura semanal 2026-12-21 — AUD-03 UX/navegação e AUD-06 back-end/segurança
+
+Base auditada: HEAD `7881e6a7f5c8` (snapshot sincronizado com o remoto
+antes da passada; evidência da mecânica semanal 06:41). Percurso e
+provas executados de verdade nesta passada, defeito corrigido na raiz
+com regressão nomeada.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-03 UX/navegação/responsivo | PASSA | Percurso do usuário exercitado em 3 viewports (390/768/1440, Chromium headless, screenshots olhados): HTTP 200, overflow 0px antes e depois dos cliques, console 0 erros, 57 elementos interativos, foco de teclado visível (outline sólido 3px) percorrendo skip-link, links do topo, data, checkbox e abas; cliques reais em Calcular prazo, Novo incidente, Incidentes, Auditoria, Verificar cadeia de hash e Atualizar. Defeito real achado e corrigido: checkbox de 16–18px e links do topo de 22px de altura, abaixo do alvo mínimo; agora checkbox 24px (WCAG 2.5.8) e links do topo com min-height 44px em `demo/styles.css` e `src/panel/styles.css`, regressão em `tests/regressao-aud06-validacao-2026-12-21.test.ts` e re-medição nos 3 viewports. |
+| AUD-06 back-end/API/dados/segurança | PASSA | Validação de servidor exercitada com testes adversários próprios além da suíte (auth por papel, injeção SQL/XSS, traversal, prototype pollution, mass assignment, paginação abusiva, content-type confuso, idempotência cruzada entre operadores, headers): defeitos reais achados e corrigidos na raiz — (1) o ajv padrão do Fastify coagia `"10"` para 10 e apagava campo desconhecido antes do Zod strict, furando o contrato em silêncio; agora `coerceTypes/removeAdditional/useDefaults` desligados em `src/app.ts`, tipo errado e campo extra são 400, querystring segue validada no Zod; (2) `dataConhecimento` no futuro era aceita (201) com prazo legal calculado de data que ainda não aconteceu; agora 400 em `src/schemas.ts`. Regressão nomeada em `tests/regressao-aud06-validacao-2026-12-21.test.ts`; suíte completa 147/147, typecheck limpo, OpenAPI regenerado. SSRF: sem superfície de busca por URL do usuário no servidor (nenhum fetch de entrada externa), confirmado por leitura de `src/routes/api.ts` e `src/app.ts`. |

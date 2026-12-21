@@ -95,3 +95,23 @@ erro/vazio/carregando mantidos e exercitados pela suíte.
 | ESP-19 Release/supply chain | PASSA | Actions por SHA, Gitleaks, Semgrep, CodeQL, Trivy, Scorecard, SBOM |
 | ESP-20 Observabilidade/incidente | PASSA | /health público sem dado, /api/v1/metricas admin, docs/RUNBOOK.md |
 | ESP-21 Dados/ML/IA | N/A | Sem ML/IA no produto — superfície inexistente |
+
+## Varredura semanal 2026-12-21 — AUD-03/AUD-06 (HEAD `7881e6a7f5c8`)
+
+- **Referência:** mecânica semanal 06:41 reprovou AUD-03 e AUD-06 com
+  artefato presente, mas evidência amarrada a HEAD anterior ao push da
+  frente 05:30; snapshot local atrás do remoto. Snapshot sincronizado
+  para `7881e6a7f5c8` antes da passada.
+- **Decisão:** exercer de verdade, não carimbar. AUD-03: percurso do
+  usuário nos 3 viewports (390/768/1440) com toque, foco de teclado,
+  estados e screenshots olhados. AUD-06: sondas adversárias próprias
+  contra o servidor real (validação, authz por papel, injeção,
+  traversal, mass assignment, paginação, idempotência, headers;
+  SSRF sem superfície de URL do usuário).
+- **Evidência:** defeitos reais corrigidos na raiz — alvos de toque
+  abaixo do mínimo (checkbox 16–18px, links do topo 22px) viraram
+  24px/44px; coerção silenciosa de tipo e remoção de campo extra pelo
+  ajv padrão do Fastify desligadas (400 agora); `dataConhecimento`
+  futura recusada (400). Regressão em
+  `tests/regressao-aud06-validacao-2026-12-21.test.ts`, suíte 147/147,
+  vereditos em `docs/AUDITORIA-ESPECIALIZADA.md`.
