@@ -36,3 +36,27 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (ofício oficial) na folha de contato 02; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 56 elementos interativos, foco de teclado em A:Como rodar localmente, overflow 0px, erros de console 0; tablet: HTTP 200, 56 elementos interativos, foco de teclado em A:Como rodar localmente, overflow 0px, erros de console 0; mobile: HTTP 200, 56 elementos interativos, foco de teclado em A:Como rodar localmente, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+## Auditoria especializada 2026-12-21 05:30 — AUD-02 layout visual / A149 (Frente A)
+
+Erro medido ao vivo nas Pages: aba Auditoria até 356px em 320px (overflow 36). Correção de raiz na mesma
+passada: .abas quebra linha e .aba encolhe com alvo de 44px, em demo/ e src/panel/. Sem esconder conteúdo atrás de overflow-x: hidden.
+
+Verificação local renderizada (Chromium headless, interface servida
+localmente, screenshot 320px olhado): overflowX = 0 em 320, 390, 768,
+1024 e 1440px, console sem erro. Regressão nomeada pelo erro em
+tests/ (regressao-overflow-320-2026-12-21). Demais auditores mantidos
+conforme a base mecânica de 04:40 (166/167), sem veredito novo
+inventado nesta passada focada em layout.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 design/personalidade | PASSA (mantido) | Identidade preservada; correção só de contenção responsiva. |
+| AUD-02 layout visual | PASSA | Overflow 320px zerado e matriz 320/390/768/1024/1440 com overflowX = 0, screenshot olhado. |
+| AUD-03 UX/navegação/responsivo | PASSA (mantido) | Conteúdo acessível sem rolagem horizontal da página; alvos de toque preservados. |
+| AUD-04 acessibilidade/performance | PASSA (mantido) | Sem violação nova; contêiner rolável focável e nomeado onde há tabela larga. |
+| AUD-05 front-end/console | PASSA | Console sem erro na verificação renderizada. |
+| AUD-06 back-end/API/dados/segurança | PASSA (mantido) | Sem mudança de contrato, dado ou superfície. |
+| AUD-07 full-stack integração | PASSA (mantido) | Fluxo principal intacto na captura local. |
+| AUD-08 arsenal/referências | PASSA (mantido) | Correção segue A149 (matriz de larguras) sem molde novo. |
+| AUD-09 cético independente | PASSA | Re-medição pós-correção nas 5 larguras contra o erro nomeado; nenhum culpado fora de contêiner rolável. |
