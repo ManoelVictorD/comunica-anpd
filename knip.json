@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/*.{mjs,ts}",
+    "tests/**/*.ts",
+    "fuzz/*.ts",
+    "demo/*.js",
+    "src/panel/*.js"
+  ],
+  "project": [
+    "src/**/*.ts",
+    "scripts/**/*.{mjs,ts}"
+  ],
+  "ignoreDependencies": [
+    "eslint",
+    "tsx"
+  ]
+}

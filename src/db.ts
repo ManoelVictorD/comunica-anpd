@@ -115,7 +115,7 @@ function agoraIso(): string {
   return new Date().toISOString();
 }
 
-export function hashAuditoria(
+function hashAuditoria(
   hashAnterior: string | null,
   criadoEm: string,
   incidenteId: string | null,

@@ -19,7 +19,7 @@ import {
   type Feriado,
 } from './feriados.js';
 
-export type StatusPrazo = 'dentro_do_prazo' | 'vence_hoje' | 'vencido';
+type StatusPrazo = 'dentro_do_prazo' | 'vence_hoje' | 'vencido';
 
 export interface EntradaPrazo {
   /** Data civil do conhecimento (YYYY-MM-DD). */
@@ -68,7 +68,7 @@ function ehFimDeSemana(date: Date): boolean {
  * Soma `diasUteis` dias úteis a partir do dia SEGUINTE a `inicio`.
  * Devolve a data limite e o detalhe do que foi pulado.
  */
-export function somarDiasUteis(
+function somarDiasUteis(
   inicio: string,
   diasUteis: number,
   opts: { feriadosExtras?: string[]; feriadosExcluidos?: string[] } = {},

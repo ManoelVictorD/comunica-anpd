@@ -143,7 +143,7 @@ function detectarTipoEvidencia(buffer: Buffer): { tipo: string; extensao: string
 }
 
 /** Nome seguro para download: só ASCII alfanumérico, traço e ponto. */
-export function nomeDownloadSeguro(nomeOriginal: string, extensao: string): string {
+function nomeDownloadSeguro(nomeOriginal: string, extensao: string): string {
   const base = nomeOriginal
     .replace(/\.[^.]*$/, '')
     .normalize('NFD')

@@ -31,7 +31,7 @@ export interface EntradaRisco {
   dadoSobSigilo: boolean;
 }
 
-export interface FatorRisco {
+interface FatorRisco {
   codigo: string;
   descricao: string;
   presente: boolean;

@@ -115,3 +115,13 @@ erro/vazio/carregando mantidos e exercitados pela suíte.
   futura recusada (400). Regressão em
   `tests/regressao-aud06-validacao-2026-12-21.test.ts`, suíte 147/147,
   vereditos em `docs/AUDITORIA-ESPECIALIZADA.md`.
+
+## 2026-12-22 frente G (ESP-19 release/supply chain + ESP-17 higiene)
+
+- SECURITY.md: tabela de versões suportadas coerente com a versão real
+  (1.0.0, tag v1.0.0), canal de reporte e prazo de resposta conferidos, política
+  de release imutável registrada (tag nunca reescrita, correção em
+  versão nova, SBOM + SHA256SUMS + atestação de proveniência).
+- release.yml: removido o fallback com sobrescrita de artefato
+  publicado; release existente faz o workflow falhar.
+- ESP-17: gate Knip 6.57.0 no CI (npm run knip apos npm ci e lint), knip.json com entry de scripts, testes, fuzz, demo e painel; baseline 2026-12-22 achou 9 exports mortos (errorHandler sem nenhum uso removido, pois o handler vigente e o inline em src/routes/api.ts; 8 exports sem uso externo viraram internos); excecoes nomeadas: eslint e tsx sao ferramentas de CLI sem import no codigo.

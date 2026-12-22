@@ -34,7 +34,7 @@ export const TIPOS_INCIDENTE: Array<{ valor: TipoIncidente; rotulo: string }> = 
   { valor: 'outro', rotulo: 'Outro' },
 ];
 
-export const CATEGORIAS_DADOS: Array<{ valor: string; rotulo: string }> = [
+const CATEGORIAS_DADOS: Array<{ valor: string; rotulo: string }> = [
   { valor: 'cadastral', rotulo: 'Dados cadastrais (nome, endereço, telefone)' },
   { valor: 'contato', rotulo: 'Dados de contato (e-mail, telefone)' },
   { valor: 'financeiro', rotulo: 'Dados financeiros (conta, cartão, Pix)' },
@@ -114,7 +114,7 @@ export function transicaoPermitida(de: StatusIncidente, para: StatusIncidente): 
   return TRANSICOES[de]?.includes(para) ?? false;
 }
 
-export interface ItemChecklist {
+interface ItemChecklist {
   codigo: string;
   /** Item do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024. */
   titulo: string;

@@ -45,6 +45,8 @@ jobs:
       - name: Rebuild nativo explicito (better-sqlite3)
         run: npm rebuild better-sqlite3
       - run: npm run lint
+      - name: Código morto e dependência sem uso (Knip, ESP-17)
+        run: npm run knip
       - run: npm run typecheck
       - run: npm run build
       - run: npm run test:coverage

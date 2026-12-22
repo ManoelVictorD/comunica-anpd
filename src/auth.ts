@@ -65,7 +65,7 @@ function novaCredencial(identidade: string, segredo: string, papel: Papel): Cred
   return { identidade, papel, sal, hash: hashSegredo(segredo, sal) };
 }
 
-export function ehLoopback(host: string): boolean {
+function ehLoopback(host: string): boolean {
   return host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '[::1]';
 }
 

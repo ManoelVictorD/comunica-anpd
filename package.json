@@ -20,6 +20,7 @@
     "eslint": "9.36.0",
     "fast-check": "^4.11.0",
     "jsdom": "^31.3.0",
+    "knip": "6.57.0",
     "playwright-core": "^1.55.0",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3",
@@ -50,7 +51,8 @@
     "visual-regression": "node scripts/visual-regression.mjs --serve demo",
     "axe-check": "node scripts/axe-check.mjs",
     "teclado-check": "node scripts/teclado-check.mjs",
-    "format-check": "node scripts/format-check.mjs"
+    "format-check": "node scripts/format-check.mjs",
+    "knip": "knip"
   },
   "type": "module",
   "version": "1.0.0"
