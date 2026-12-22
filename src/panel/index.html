@@ -39,7 +39,7 @@
   <section class="acesso" id="secao-acesso" aria-labelledby="acesso-titulo">
     <div class="acesso-cartao">
       <h2 id="acesso-titulo">Acesso do operador</h2>
-      <p>Os incidentes e evidências só aparecem com o token do operador (configurado no servidor em <code>API_TOKENS</code>; no uso local sem configuração, o token efêmero é impresso no terminal ao subir). O token fica só nesta aba (<code>sessionStorage</code>) e some ao fechar.</p>
+      <p>Os incidentes e evidências só aparecem com o token do operador (configurado no servidor em <code>API_TOKENS</code>; no uso local sem configuração, o token efêmero é impresso no terminal ao subir). O token fica só na memória desta página, nunca gravado no navegador, e some ao recarregar ou fechar.</p>
       <form id="form-acesso" novalidate>
         <div class="campo">
           <label for="campo-token">Token do operador <span class="obrigatorio">*</span></label>

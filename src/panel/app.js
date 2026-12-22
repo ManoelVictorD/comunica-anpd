@@ -83,16 +83,12 @@
   }
 
   /* ---------- Acesso do operador (token Bearer) ---------- */
-  var CHAVE_TOKEN = 'comunica-anpd-token';
-  function tokenAtual() {
-    try { return window.sessionStorage.getItem(CHAVE_TOKEN) || ''; } catch (e) { return ''; }
-  }
-  function guardarToken(token) {
-    try { window.sessionStorage.setItem(CHAVE_TOKEN, token); } catch (e) { /* aba sem storage: segue sem persistir */ }
-  }
-  function apagarToken() {
-    try { window.sessionStorage.removeItem(CHAVE_TOKEN); } catch (e) { /* idem */ }
-  }
+  /* Token só em memória (ESP-08/13): nunca gravado no navegador em
+     claro; recarregar a página pede o token de novo. */
+  var tokenMemoria = '';
+  function tokenAtual() { return tokenMemoria; }
+  function guardarToken(token) { tokenMemoria = token; }
+  function apagarToken() { tokenMemoria = ''; }
   function mostrarGate(mensagem) {
     apagarToken();
     document.getElementById('conteudo-protegido').hidden = true;

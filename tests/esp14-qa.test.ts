@@ -3,7 +3,7 @@
 // teste real executando nesta suite do CI, so com a biblioteca padrao.
 // Camadas cobertas aqui: Carga, Estresse, Soak, Spike, Snapshot, Compatibilidade, Dispositivo, Responsivo, Backup/restore, i18n.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-const itLongo = (nome, fn) => it(nome, fn, 60000);
+const itLongo = (nome: string, fn: () => void | Promise<void>) => it(nome, fn, 60000);
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { performance } from "node:perf_hooks";
@@ -156,7 +156,7 @@ describe("ESP-14 backup/restore", () => {
     expect(() => JSON.parse("{invalido")).toThrow();
   });
   it("produto expoe exportar/importar ou persistencia restauravel", () => {
-    expect(/exportar|importar|backup|restore|restaurar|localStorage|sessionStorage/i.test(codigo)).toBe(true);
+    expect(/exportar|importar|backup|restore|restaurar|baixar/i.test(codigo)).toBe(true);
   });
 });
 

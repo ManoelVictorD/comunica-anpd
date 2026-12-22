@@ -300,11 +300,12 @@ describe('painel exige token (casca pública, dado não)', () => {
   const appJs = readFileSync(join(process.cwd(), 'src', 'panel', 'app.js'), 'utf8');
   const indexHtml = readFileSync(join(process.cwd(), 'src', 'panel', 'index.html'), 'utf8');
 
-  it('gate de acesso presente, token só em sessionStorage, Bearer em toda chamada', () => {
+  it('gate de acesso presente, token só em memória (nunca storage), Bearer em toda chamada', () => {
     expect(indexHtml).toContain('form-acesso');
     expect(indexHtml).toContain('campo-token');
-    expect(appJs).toContain('sessionStorage');
+    expect(appJs).not.toContain('sessionStorage');
     expect(appJs).not.toContain('localStorage');
+    expect(appJs).toContain('tokenMemoria');
     expect(appJs).toContain("'Authorization': 'Bearer ' + tokenAtual()");
     expect(appJs).toContain('baixarAutenticado');
   });
