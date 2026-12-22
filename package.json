@@ -32,6 +32,7 @@
   "license": "MIT",
   "name": "comunica-anpd",
   "scripts": {
+    "design-lint": "node scripts/design-lint.mjs",
     "build": "tsc -p tsconfig.json",
     "console-check": "tsx scripts/console-check.ts",
     "console-check:demo": "tsx scripts/console-check-demo.ts",
