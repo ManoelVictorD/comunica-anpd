@@ -65,3 +65,24 @@ depois (`/api/v1/auditoria/verificar`).
 3. Corrigir, rodar `npm test` e subir de novo com tokens rotacionados.
 4. Se dado pessoal foi exposto, o próprio fato pode ser incidente
    comunicável — monte a comunicação neste projeto (ver SECURITY.md).
+
+## Rollback
+
+Procedimento completo em docs/ROLLBACK.md. Resumo de incidente:
+identifique a última versão boa pelas Releases, volte para ela sem
+apagar o diretório de dados nem a trilha de auditoria, confirme
+`/health` e `/api/v1/auditoria/verificar` ao vivo e só então
+investigue a versão quebrada fora do ar. Rollback não é correção: a
+causa volta como item rastreado com teste de regressão antes de
+republicar.
+
+## Escalação e contatos
+
+- Dono do projeto: Manoel Victor Duarte. Prazo de comunicação
+  vencendo com o serviço fora, cadeia de auditoria quebrada e
+  suspeita de token vazado sobem para ele na hora, com sintoma,
+  horário, HEAD publicado e o que já foi tentado.
+- Quem detectar abre issue no repositório como registro único do
+  incidente até o fechamento, sem dado pessoal de incidente.
+- Suspeita de segurança segue também SECURITY.md e
+  INCIDENT-RESPONSE.md.
