@@ -356,3 +356,41 @@ pre.texto-comunicacao {
   background: none; border: none; padding: 0; cursor: pointer;
   color: #f6f1e7; font: inherit; font-size: 0.9rem; text-decoration: underline;
 }
+
+/* ESP-16 (23/12/2026): cores forcadas do sistema operacional.
+   Estado nunca so por cor: borda, peso e estilo de linha
+   distinguem ativo, erro, aviso e sucesso sem fundo próprio. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  .botao, .botao.primario, .botao.secundario, .botao.pequeno, .abas, .aba, .aba.ativa {
+    background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  .campo, .campo label, .campo-ajuda, input[type="text"], input[type="email"], input[type="date"], input[type="number"] {
+    background: Field; color: FieldText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  .aba.ativa {
+    background: Highlight; color: HighlightText;
+    border: 2px solid Highlight; font-weight: bold; }
+  [aria-current], [aria-selected="true"], [aria-pressed="true"] {
+    background: Highlight; color: HighlightText;
+    outline: 2px solid Highlight; font-weight: bold; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  button:disabled, input:disabled, select:disabled,
+  textarea:disabled, [aria-disabled="true"] { color: GrayText;
+    border-color: GrayText; }
+  .hero-cartao, .hero-cartao h3, .painel-aba[hidden], .resultado, .resultado.erro, .resultado.ok, .resultado-prazo {
+    background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .marca-selo, .resultado-prazo .prazo-status, .resultado-prazo .prazo-status.vencido, .resultado-prazo .prazo-status.hoje, .resultado-prazo .prazo-status.ok, .etiqueta, .etiqueta.rascunho {
+    background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; font-weight: bold; }
+  .resultado.erro, .resultado-prazo .prazo-status.vencido, .etiqueta.vencido {
+    border: 2px solid Highlight; font-weight: bold; }
+  .aviso {
+    border: 2px dashed CanvasText; font-weight: bold; }
+  .resultado.ok, .resultado-prazo .prazo-status.ok, .etiqueta.ok {
+    border: 2px double CanvasText; font-weight: bold; }
+  svg, canvas, img { forced-color-adjust: auto; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
