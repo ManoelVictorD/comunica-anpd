@@ -7,8 +7,8 @@
      Sem frame-ancestors aqui: diretiva só de header gera mensagem no
      console (A39). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>comunica-anpd — Demonstração (dados fictícios)</title>
-<meta name="description" content="Demonstração estática do comunica-anpd: calculadora de prazo de 3 dias úteis, checklist dos 12 itens do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, comunicação à ANPD e modelo ao titular — tudo com dados fictícios, sem backend.">
+<title>comunica-anpd: Demonstração (dados fictícios)</title>
+<meta name="description" content="Demonstração estática do comunica-anpd: calculadora de prazo de 3 dias úteis, checklist dos 12 itens do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, comunicação à ANPD e modelo ao titular: tudo com dados fictícios, sem backend.">
 <script src="frame-buster.js"></script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -21,7 +21,7 @@
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <aside class="faixa-demo" aria-label="Aviso de demonstração">
-  <p><strong>MODO DEMONSTRAÇÃO</strong> — todos os dados desta página são <strong>fictícios</strong>. Nada é enviado, nada é salvo, não há backend: a calculadora roda no seu navegador e o incidente de exemplo já vem preenchido.</p>
+  <p><strong>MODO DEMONSTRAÇÃO</strong>, todos os dados desta página são <strong>fictícios</strong>. Nada é enviado, nada é salvo, não há backend: a calculadora roda no seu navegador e o incidente de exemplo já vem preenchido.</p>
 </aside>
 
 <header class="topo">
@@ -32,7 +32,7 @@
       </span>
       <div>
         <h1>comunica-anpd <span class="selo-demo">DEMO</span></h1>
-        <p>Comunicação de incidente à ANPD — LGPD art. 48</p>
+        <p>Comunicação de incidente à ANPD, LGPD art. 48</p>
       </div>
     </div>
     <nav class="topo-links" aria-label="Links úteis">
@@ -46,12 +46,12 @@
   <section class="hero" aria-labelledby="hero-titulo">
     <div class="hero-texto">
       <h2 id="hero-titulo">O incidente aconteceu. O relógio já está correndo.</h2>
-      <p>A LGPD (art. 48) e a Resolução CD/ANPD nº 15/2024 exigem comunicar à ANPD — e aos titulares — o incidente que possa causar risco ou dano relevante, em <strong>3 dias úteis</strong> contados do conhecimento (6 para agente de pequeno porte). Nesta demonstração você testa a calculadora de prazo com os feriados nacionais, vê um incidente de exemplo com o checklist dos 12 itens obrigatórios e lê os textos prontos da comunicação à ANPD e ao titular — tudo com dados fictícios.</p>
+      <p>A LGPD (art. 48) e a Resolução CD/ANPD nº 15/2024 exigem comunicar à ANPD, e aos titulares, o incidente que possa causar risco ou dano relevante, em <strong>3 dias úteis</strong> contados do conhecimento (6 para agente de pequeno porte). Nesta demonstração você testa a calculadora de prazo com os feriados nacionais, vê um incidente de exemplo com o checklist dos 12 itens obrigatórios e lê os textos prontos da comunicação à ANPD e ao titular, tudo com dados fictícios.</p>
       <ul class="hero-lista">
-        <li><strong>Prazo certo</strong> — dias úteis, feriados nacionais e ponto facultativo tratados</li>
-        <li><strong>Checklist oficial</strong> — os 12 itens do art. 6º, § 2º, da Res. 15/2024</li>
-        <li><strong>Texto pronto</strong> — comunicação à ANPD e modelo ao titular em linguagem simples</li>
-        <li><strong>Prova guardada</strong> — evidências com SHA-256 e trilha de auditoria com cadeia de hash</li>
+        <li><strong>Prazo certo</strong>, dias úteis, feriados nacionais e ponto facultativo tratados</li>
+        <li><strong>Checklist oficial</strong>, os 12 itens do art. 6º, § 2º, da Res. 15/2024</li>
+        <li><strong>Texto pronto</strong>, comunicação à ANPD e modelo ao titular em linguagem simples</li>
+        <li><strong>Prova guardada</strong>, evidências com SHA-256 e trilha de auditoria com cadeia de hash</li>
       </ul>
     </div>
     <div class="hero-cartao" aria-labelledby="prazo-titulo">
@@ -75,7 +75,7 @@
   </div>
 
   <section class="painel-aba ativo" id="painel-novo" role="tabpanel" aria-labelledby="aba-novo">
-    <p class="aviso-demo"><strong>Formulário desativado na demonstração.</strong> Os campos abaixo já vêm preenchidos com o incidente de exemplo (empresa fictícia) e não podem ser editados aqui — nada é enviado e nada é salvo. Para registrar um incidente de verdade, rode o projeto localmente (veja o README no GitHub).</p>
+    <p class="aviso-demo"><strong>Formulário desativado na demonstração.</strong> Os campos abaixo já vêm preenchidos com o incidente de exemplo (empresa fictícia) e não podem ser editados aqui, nada é enviado e nada é salvo. Para registrar um incidente de verdade, rode o projeto localmente (veja o README no GitHub).</p>
     <form id="form-incidente" novalidate>
       <fieldset>
         <legend>O incidente</legend>
@@ -111,13 +111,13 @@
         <div class="campo">
           <label for="campo-descricao">Descrição do incidente <span class="obrigatorio">*</span></label>
           <textarea id="campo-descricao" rows="4" maxlength="10000" disabled>Na manhã do dia do conhecimento, a equipe de segurança identificou acessos ao CRM de vendas com uma credencial de atendimento obtida por phishing. O acesso permitiu a consulta de cadastros de clientes. A credencial foi bloqueada no mesmo dia e as sessões ativas foram encerradas.</textarea>
-          <p class="campo-ajuda">Dados fictícios — nenhuma pessoa real, nenhuma empresa real.</p>
+          <p class="campo-ajuda">Dados fictícios, nenhuma pessoa real, nenhuma empresa real.</p>
         </div>
       </fieldset>
 
       <fieldset>
         <legend>Dados e titulares afetados</legend>
-        <p class="campo-ajuda">Marque as categorias de dados afetados. Os números são aproximados — o que a ANPD pede é a ordem de grandeza, não a lista de pessoas.</p>
+        <p class="campo-ajuda">Marque as categorias de dados afetados. Os números são aproximados, o que a ANPD pede é a ordem de grandeza, não a lista de pessoas.</p>
         <div class="categorias" id="campo-categorias"></div>
         <div class="grade-cinco">
           <div class="campo">
@@ -145,8 +145,8 @@
           <label for="campo-risco">Avaliação de risco relevante (art. 5º)</label>
           <select id="campo-risco" disabled>
             <option value="">Não avaliada ainda</option>
-            <option value="sim" selected>Sim — comunicação obrigatória</option>
-            <option value="nao">Não — critérios do art. 5º não caracterizados</option>
+            <option value="sim" selected>Sim, comunicação obrigatória</option>
+            <option value="nao">Não, critérios do art. 5º não caracterizados</option>
           </select>
         </div>
       </fieldset>
@@ -220,7 +220,7 @@
 
       <div class="acoes">
         <button class="botao primario" type="submit" id="botao-criar" disabled>Registrar incidente</button>
-        <p class="aviso">Demonstração estática: o botão está desativado porque não há servidor — nenhum dado sai desta página.</p>
+        <p class="aviso">Demonstração estática: o botão está desativado porque não há servidor, nenhum dado sai desta página.</p>
       </div>
       <div class="resultado" id="resultado-incidente" hidden></div>
     </form>
@@ -252,7 +252,7 @@
         <button class="botao secundario pequeno" type="button" id="botao-atualizar-auditoria">Atualizar</button>
       </div>
     </div>
-    <p class="auditoria-descricao">Cada criação, alteração, transição e evidência fica registrada aqui, só de acréscimo, com cadeia de hash SHA-256 — qualquer alteração na trilha quebra a cadeia. O registro do incidente deve ser mantido por pelo menos 5 anos (Res. CD/ANPD nº 15/2024). Nesta demonstração a trilha é fictícia e a verificação é simulada.</p>
+    <p class="auditoria-descricao">Cada criação, alteração, transição e evidência fica registrada aqui, só de acréscimo, com cadeia de hash SHA-256, qualquer alteração na trilha quebra a cadeia. O registro do incidente deve ser mantido por pelo menos 5 anos (Res. CD/ANPD nº 15/2024). Nesta demonstração a trilha é fictícia e a verificação é simulada.</p>
     <p class="resultado" id="resultado-cadeia" hidden></p>
     <div class="tabela-rolagem">
       <table class="tabela">
@@ -269,18 +269,18 @@
   <section class="limites" aria-labelledby="limites-titulo">
     <h2 id="limites-titulo">Limites honestos desta v1</h2>
     <ul>
-      <li><strong>Demonstração estática.</strong> Esta página não tem backend: a calculadora roda no navegador e o incidente é um exemplo fictício. Para registrar incidentes de verdade, rode o projeto localmente — os dados ficam no SQLite do seu servidor.</li>
-      <li><strong>Não protocola nada.</strong> O envio à ANPD é feito pelo encarregado no formulário eletrônico oficial, por peticionamento no SEI. Esta ferramenta prepara o conteúdo — o protocolo é do encarregado.</li>
+      <li><strong>Demonstração estática.</strong> Esta página não tem backend: a calculadora roda no navegador e o incidente é um exemplo fictício. Para registrar incidentes de verdade, rode o projeto localmente, os dados ficam no SQLite do seu servidor.</li>
+      <li><strong>Não protocola nada.</strong> O envio à ANPD é feito pelo encarregado no formulário eletrônico oficial, por peticionamento no SEI. Esta ferramenta prepara o conteúdo, o protocolo é do encarregado.</li>
       <li><strong>Não é parecer jurídico.</strong> O checklist segue o art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, mas cada caso concreto precisa do encarregado e, se necessário, de advogado.</li>
       <li><strong>Feriados nacionais.</strong> O cálculo usa os feriados nacionais (fixos e móveis) e o Corpus Christi como ponto facultativo. Feriados estaduais/municipais entram como dias extras na API.</li>
       <li><strong>Autenticação obrigatória na API real.</strong> Esta demo é estática e fictícia; rodando o projeto, toda rota com dado exige token Bearer de operador (leitor/operador/admin) e produção sem token não sobe.</li>
-      <li><strong>Dados locais.</strong> No modo local, tudo fica no SQLite do servidor. Faça backup do diretório <code>data/</code> — o registro deve ser mantido por pelo menos 5 anos.</li>
+      <li><strong>Dados locais.</strong> No modo local, tudo fica no SQLite do servidor. Faça backup do diretório <code>data/</code>, o registro deve ser mantido por pelo menos 5 anos.</li>
     </ul>
   </section>
 </main>
 
 <footer class="rodape">
-  <p><strong>comunica-anpd</strong> · Comunicação de incidente à ANPD — LGPD art. 48, Res. CD/ANPD nº 15/2024 · MIT · Demonstração com dados fictícios — nada é enviado, nada é salvo.</p>
+  <p><strong>comunica-anpd</strong> · Comunicação de incidente à ANPD, LGPD art. 48, Res. CD/ANPD nº 15/2024 · MIT · Demonstração com dados fictícios, nada é enviado, nada é salvo.</p>
   <p>Em 2026 a ANPD já recebeu 971 avisos de incidente, contra 395 em 2025. O prazo de 3 dias úteis não espera ninguém.</p>
 </footer>
 

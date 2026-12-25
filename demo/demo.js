@@ -50,13 +50,13 @@ function limpar(node) {
 }
 
 function formatarData(isoData) {
-  if (!isoData) return '—';
+  if (!isoData) return '-';
   const partes = isoData.split('-');
   return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : isoData;
 }
 
 function formatarDataHora(isoData) {
-  if (!isoData) return '—';
+  if (!isoData) return '-';
   const data = new Date(isoData);
   if (Number.isNaN(data.getTime())) return isoData;
   return data.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -121,7 +121,7 @@ function initDemo() {
     resultadoPrazo.appendChild(el('p', formatarData(prazo.dataLimite), 'prazo-limite'));
     resultadoPrazo.appendChild(el(
       'p',
-      `${ROTULO_PRAZO[prazo.status]} — ${prazo.diasUteis} dias úteis contados de ${formatarData(prazo.dataConhecimento)}.`,
+      `${ROTULO_PRAZO[prazo.status]}, ${prazo.diasUteis} dias úteis contados de ${formatarData(prazo.dataConhecimento)}.`,
       `prazo-status ${prazo.status === 'vencido' ? 'vencido' : prazo.status === 'vence_hoje' ? 'hoje' : 'ok'}`,
     ));
     resultadoPrazo.appendChild(el('p', `Complementação fundamentada: até ${formatarData(prazo.dataLimiteComplementacao)} (20 dias úteis).`));
@@ -204,7 +204,7 @@ function initDemo() {
     limpar(detalheIncidente);
     detalheIncidente.hidden = false;
     const caixa = el('div', null, 'detalhe');
-    caixa.appendChild(el('h3', `${inc.protocolo} — ${inc.titulo}`));
+    caixa.appendChild(el('h3', `${inc.protocolo}, ${inc.titulo}`));
     caixa.appendChild(el(
       'p',
       `Conhecimento: ${formatarData(inc.dataConhecimento)} · Prazo (${prazo.diasUteis} dias úteis): ${formatarData(prazo.dataLimite)} · ${ROTULO_PRAZO[prazo.status]}${inc.protocoloAnpd ? ` · Protocolo ANPD: ${inc.protocoloAnpd}` : ''}`,
@@ -212,7 +212,7 @@ function initDemo() {
     ));
     caixa.appendChild(etiqueta(ROTULO_STATUS[inc.status] || inc.status, inc.status));
 
-    caixa.appendChild(el('h4', 'Checklist — 12 itens do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024'));
+    caixa.appendChild(el('h4', 'Checklist, 12 itens do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024'));
     caixa.appendChild(el('p', checklist.completo
       ? `Checklist completo (${checklist.presentes}/${checklist.obrigatorios} itens obrigatórios). A comunicação pode ser protocolada.`
       : `Checklist incompleto (${checklist.presentes}/${checklist.obrigatorios} itens obrigatórios). Complete os itens faltantes antes de marcar como comunicado à ANPD.`));
@@ -223,7 +223,7 @@ function initDemo() {
         ? el('span', '✓ ', 'sim')
         : item.obrigatorio
           ? el('span', '✗ ', 'nao')
-          : el('span', '— ', 'na');
+          : el('span', '- ', 'na');
       li.appendChild(marca);
       li.appendChild(document.createTextNode(`${item.titulo} `));
       li.appendChild(el('span', item.detalhe, 'detalhe-item'));
@@ -301,14 +301,14 @@ function initDemo() {
       const botaoBaixar = el('button', 'Baixar', 'botao secundario pequeno');
       botaoBaixar.type = 'button';
       botaoBaixar.disabled = true;
-      botaoBaixar.title = 'Demonstração — sem arquivo real';
+      botaoBaixar.title = 'Demonstração, sem arquivo real';
       cel.appendChild(botaoBaixar);
       linhaEv.appendChild(cel);
       corpoTabela.appendChild(linhaEv);
     });
     tabela.appendChild(corpoTabela);
     caixa.appendChild(tabela);
-    caixa.appendChild(el('p', 'Na demonstração os arquivos de evidência não existem de verdade — só os metadados e os hashes de exemplo.', 'campo-ajuda demo'));
+    caixa.appendChild(el('p', 'Na demonstração os arquivos de evidência não existem de verdade, só os metadados e os hashes de exemplo.', 'campo-ajuda demo'));
 
     caixa.appendChild(el('h4', 'Andamento'));
     const botoesTrans = el('div', null, 'acoes-linha');
@@ -316,7 +316,7 @@ function initDemo() {
       const botao = el('button', ROTULO_TRANSICAO[proximo], 'botao secundario pequeno');
       botao.type = 'button';
       botao.disabled = true;
-      botao.title = 'Demonstração — transições desativadas';
+      botao.title = 'Demonstração, transições desativadas';
       botoesTrans.appendChild(botao);
     });
     caixa.appendChild(botoesTrans);
@@ -336,7 +336,7 @@ function initDemo() {
       const linha = document.createElement('tr');
       linha.appendChild(el('td', formatarDataHora(reg.criadoEm)));
       linha.appendChild(el('td', reg.acao));
-      linha.appendChild(el('td', reg.detalhe || '—'));
+      linha.appendChild(el('td', reg.detalhe || '-'));
       linha.appendChild(el('td', `${reg.hash.slice(0, 16)}…`));
       tabelaAuditoria.appendChild(linha);
     });
@@ -348,7 +348,7 @@ function initDemo() {
     resultadoCadeia.classList.add('ok');
     resultadoCadeia.hidden = false;
     resultadoCadeia.appendChild(document.createTextNode(
-      `Cadeia de hash íntegra (exemplo) — ${AUDITORIA_EXEMPLO.length} registro(s) fictício(s) verificados, nenhuma alteração detectada.`,
+      `Cadeia de hash íntegra (exemplo), ${AUDITORIA_EXEMPLO.length} registro(s) fictício(s) verificados, nenhuma alteração detectada.`,
     ));
   });
 
