@@ -39,14 +39,14 @@ const CATEGORIAS_DADOS: Array<{ valor: string; rotulo: string }> = [
   { valor: 'contato', rotulo: 'Dados de contato (e-mail, telefone)' },
   { valor: 'financeiro', rotulo: 'Dados financeiros (conta, cartão, Pix)' },
   { valor: 'autenticacao', rotulo: 'Dados de autenticação (senhas, tokens, credenciais)' },
-  { valor: 'sensivel_saude', rotulo: 'Dado sensível — saúde' },
-  { valor: 'sensivel_biometrico', rotulo: 'Dado sensível — biometria' },
-  { valor: 'sensivel_origem_racial', rotulo: 'Dado sensível — origem racial ou étnica' },
-  { valor: 'sensivel_religiao', rotulo: 'Dado sensível — convicção religiosa' },
-  { valor: 'sensivel_opiniao_politica', rotulo: 'Dado sensível — opinião política' },
-  { valor: 'sensivel_sindicato', rotulo: 'Dado sensível — filiação sindical' },
-  { valor: 'sensivel_vida_sexual', rotulo: 'Dado sensível — vida sexual' },
-  { valor: 'sensivel_genetico', rotulo: 'Dado sensível — dado genético' },
+  { valor: 'sensivel_saude', rotulo: 'Dado sensível, saúde' },
+  { valor: 'sensivel_biometrico', rotulo: 'Dado sensível, biometria' },
+  { valor: 'sensivel_origem_racial', rotulo: 'Dado sensível, origem racial ou étnica' },
+  { valor: 'sensivel_religiao', rotulo: 'Dado sensível, convicção religiosa' },
+  { valor: 'sensivel_opiniao_politica', rotulo: 'Dado sensível, opinião política' },
+  { valor: 'sensivel_sindicato', rotulo: 'Dado sensível, filiação sindical' },
+  { valor: 'sensivel_vida_sexual', rotulo: 'Dado sensível, vida sexual' },
+  { valor: 'sensivel_genetico', rotulo: 'Dado sensível, dado genético' },
   { valor: 'crianca_adolescente', rotulo: 'Dados de criança ou adolescente' },
   { valor: 'idoso', rotulo: 'Dados de pessoa idosa' },
   { valor: 'sigilo', rotulo: 'Dados protegidos por sigilo' },
@@ -231,7 +231,7 @@ export function montarChecklist(
         ? temTexto(inc.motivoDemora)
           ? 'Motivo da demora registrado.'
           : 'Prazo vencido: o motivo da demora é obrigatório.'
-        : 'Prazo dentro do limite — motivo da demora não aplicável.',
+        : 'Prazo dentro do limite, motivo da demora não aplicável.',
     },
     {
       codigo: 'controlador',
@@ -239,7 +239,7 @@ export function montarChecklist(
       presente: temTexto(inc.controladorNome),
       obrigatorio: true,
       detalhe: temTexto(inc.controladorNome)
-        ? `Controlador: ${inc.controladorNome}${inc.pequenoPorte ? ' (agente de pequeno porte — prazo de 6 dias úteis).' : '.'}`
+        ? `Controlador: ${inc.controladorNome}${inc.pequenoPorte ? ' (agente de pequeno porte, prazo de 6 dias úteis).' : '.'}`
         : 'Controlador não identificado.',
     },
     {
@@ -249,7 +249,7 @@ export function montarChecklist(
       obrigatorio: false,
       detalhe: temTexto(inc.operadorNome)
         ? `Operador: ${inc.operadorNome}.`
-        : 'Sem operador envolvido — item não aplicável.',
+        : 'Sem operador envolvido, item não aplicável.',
     },
     {
       codigo: 'encarregado',

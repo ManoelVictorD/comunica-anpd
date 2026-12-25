@@ -174,7 +174,7 @@ export async function buildApp(config: AppConfig): Promise<BuiltApp> {
     openapi: {
       openapi: '3.1.0',
       info: {
-        title: 'comunica-anpd — API de comunicação de incidente à ANPD',
+        title: 'comunica-anpd: API de comunicação de incidente à ANPD',
         description:
           'Monta a comunicação de incidente de segurança à ANPD (LGPD art. 48, Resolução CD/ANPD nº 15/2024): campos obrigatórios, prazo de 3 dias úteis com feriados nacionais, modelo de comunicação ao titular e registro de evidências com hash. Tudo local, sem envio de dados. Toda rota exige token Bearer de operador (API_TOKENS): leitor lê, operador escreve, admin vê auditoria/métricas.',
         version: '1.0.0',

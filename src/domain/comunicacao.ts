@@ -21,7 +21,7 @@ import { calcularPrazo } from './prazo.js';
 
 function linha(rotulo: string, valor: string | null | undefined): string {
   const texto = (valor ?? '').trim();
-  return `${rotulo}: ${texto.length > 0 ? texto : '— não informado —'}`;
+  return `${rotulo}: ${texto.length > 0 ? texto : '- não informado -'}`;
 }
 
 function formatarDataCivil(data: string): string {
@@ -37,7 +37,7 @@ export function gerarComunicacaoAnpd(inc: Incidente, hoje: string): string {
   });
   const categorias = inc.categoriasDados.map(rotuloCategoria).join('; ');
   const partes: string[] = [];
-  partes.push('COMUNICAÇÃO DE INCIDENTE DE SEGURANÇA À AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS — ANPD');
+  partes.push('COMUNICAÇÃO DE INCIDENTE DE SEGURANÇA À AUTORIDADE NACIONAL DE PROTEÇÃO DE DADOS, ANPD');
   partes.push('Base legal: art. 48 da Lei nº 13.709/2018 (LGPD) e Resolução CD/ANPD nº 15, de 24 de abril de 2024.');
   partes.push('');
   partes.push(`Protocolo interno: ${inc.protocolo}`);
@@ -69,7 +69,7 @@ export function gerarComunicacaoAnpd(inc: Incidente, hoje: string): string {
   partes.push(`Data do conhecimento: ${formatarDataCivil(inc.dataConhecimento)}`);
   partes.push('');
   partes.push('5. NATUREZA E CATEGORIA DOS DADOS PESSOAIS AFETADOS');
-  partes.push(categorias.length > 0 ? categorias : '— não informado —');
+  partes.push(categorias.length > 0 ? categorias : '- não informado -');
   partes.push('');
   partes.push('6. TITULARES AFETADOS');
   partes.push(linha('Número aproximado de titulares afetados', inc.titularesAfetados === null ? null : String(inc.titularesAfetados)));
@@ -84,7 +84,7 @@ export function gerarComunicacaoAnpd(inc: Incidente, hoje: string): string {
   partes.push('');
   partes.push('8. RISCOS E POSSÍVEIS IMPACTOS AOS TITULARES');
   partes.push(linha('Riscos e impactos', inc.riscosImpactos));
-  partes.push(`Avaliação de risco relevante (art. 5º da Res. CD/ANPD nº 15/2024): ${inc.riscoRelevante === null ? 'não avaliada' : inc.riscoRelevante ? 'sim — comunicação obrigatória' : 'não — critérios do art. 5º não caracterizados'}`);
+  partes.push(`Avaliação de risco relevante (art. 5º da Res. CD/ANPD nº 15/2024): ${inc.riscoRelevante === null ? 'não avaliada' : inc.riscoRelevante ? 'sim, comunicação obrigatória' : 'não, critérios do art. 5º não caracterizados'}`);
   partes.push('');
   partes.push('9. MEDIDAS PARA REVERTER OU MITIGAR OS EFEITOS');
   partes.push(linha('Medidas', inc.medidasMitigacao));
@@ -92,10 +92,10 @@ export function gerarComunicacaoAnpd(inc: Incidente, hoje: string): string {
   partes.push('10. MOTIVOS DA DEMORA (SE A COMUNICAÇÃO PASSOU DO PRAZO)');
   partes.push(prazo.status === 'vencido'
     ? linha('Motivo da demora', inc.motivoDemora)
-    : 'Comunicação dentro do prazo — não aplicável.');
+    : 'Comunicação dentro do prazo, não aplicável.');
   if (inc.protocoloAnpd) partes.push(`Protocolo da comunicação na ANPD: ${inc.protocoloAnpd}`);
   partes.push('');
-  partes.push('—');
+  partes.push('-');
   partes.push('AVISO: este texto prepara o conteúdo da comunicação. O envio à ANPD é feito pelo encarregado (ou representante com procuração) no formulário eletrônico oficial, por peticionamento no SEI da ANPD. Esta ferramenta não envia nada e não substitui a orientação do encarregado ou de advogado.');
   return partes.join('\n');
 }
@@ -111,7 +111,7 @@ export function gerarComunicacaoTitular(inc: Incidente): string {
   partes.push(inc.descricao.trim());
   partes.push('');
   partes.push('QUAIS DADOS FORAM ENVOLVIDOS');
-  partes.push(categorias.length > 0 ? categorias : '— não informado —');
+  partes.push(categorias.length > 0 ? categorias : '- não informado -');
   partes.push('');
   partes.push('O QUE ISSO PODE SIGNIFICAR PARA VOCÊ');
   partes.push(inc.riscosImpactos?.trim() ?? 'Estamos avaliando os possíveis impactos e vamos atualizar esta comunicação se surgirem informações novas.');
@@ -120,17 +120,17 @@ export function gerarComunicacaoTitular(inc: Incidente): string {
   partes.push(inc.medidasMitigacao?.trim() ?? 'Adotamos medidas para conter o incidente e reduzir os efeitos.');
   partes.push('');
   partes.push('O QUE VOCÊ PODE FAZER');
-  partes.push('— Troque as senhas dos serviços afetados e não reuse a mesma senha em vários lugares;');
-  partes.push('— Ative a verificação em duas etapas onde for possível;');
-  partes.push('— Acompanhe seus extratos e faturas e desconfie de mensagens pedindo dados ou pagamentos;');
-  partes.push('— Não clique em links recebidos por mensagem sobre este incidente sem confirmar a origem.');
+  partes.push('- Troque as senhas dos serviços afetados e não reuse a mesma senha em vários lugares;');
+  partes.push('- Ative a verificação em duas etapas onde for possível;');
+  partes.push('- Acompanhe seus extratos e faturas e desconfie de mensagens pedindo dados ou pagamentos;');
+  partes.push('- Não clique em links recebidos por mensagem sobre este incidente sem confirmar a origem.');
   partes.push('');
   partes.push('FALE CONOSCO');
-  partes.push(`Encarregado pelo tratamento de dados pessoais: ${inc.encarregadoNome} — ${inc.encarregadoEmail}${inc.encarregadoTelefone ? ` — ${inc.encarregadoTelefone}` : ''}.`);
+  partes.push(`Encarregado pelo tratamento de dados pessoais: ${inc.encarregadoNome}, ${inc.encarregadoEmail}${inc.encarregadoTelefone ? `, ${inc.encarregadoTelefone}` : ''}.`);
   partes.push('');
   partes.push('Você também pode pedir informações sobre os seus dados a qualquer momento, pelos direitos do art. 18 da LGPD.');
   partes.push('');
-  partes.push('—');
+  partes.push('-');
   partes.push('Esta é uma comunicação em linguagem simples, conforme o art. 9º da Resolução CD/ANPD nº 15/2024. Adapte os trechos acima ao caso concreto antes de enviar.');
   return partes.join('\n');
 }

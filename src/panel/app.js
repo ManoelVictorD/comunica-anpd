@@ -9,14 +9,14 @@
     ['contato', 'Dados de contato (e-mail, telefone)'],
     ['financeiro', 'Dados financeiros (conta, cartão, Pix)'],
     ['autenticacao', 'Dados de autenticação (senhas, tokens, credenciais)'],
-    ['sensivel_saude', 'Dado sensível — saúde'],
-    ['sensivel_biometrico', 'Dado sensível — biometria'],
-    ['sensivel_origem_racial', 'Dado sensível — origem racial ou étnica'],
-    ['sensivel_religiao', 'Dado sensível — convicção religiosa'],
-    ['sensivel_opiniao_politica', 'Dado sensível — opinião política'],
-    ['sensivel_sindicato', 'Dado sensível — filiação sindical'],
-    ['sensivel_vida_sexual', 'Dado sensível — vida sexual'],
-    ['sensivel_genetico', 'Dado sensível — dado genético'],
+    ['sensivel_saude', 'Dado sensível, saúde'],
+    ['sensivel_biometrico', 'Dado sensível, biometria'],
+    ['sensivel_origem_racial', 'Dado sensível, origem racial ou étnica'],
+    ['sensivel_religiao', 'Dado sensível, convicção religiosa'],
+    ['sensivel_opiniao_politica', 'Dado sensível, opinião política'],
+    ['sensivel_sindicato', 'Dado sensível, filiação sindical'],
+    ['sensivel_vida_sexual', 'Dado sensível, vida sexual'],
+    ['sensivel_genetico', 'Dado sensível, dado genético'],
     ['crianca_adolescente', 'Dados de criança ou adolescente'],
     ['idoso', 'Dados de pessoa idosa'],
     ['sigilo', 'Dados protegidos por sigilo'],
@@ -49,13 +49,13 @@
   }
 
   function formatarData(iso) {
-    if (!iso) return '—';
+    if (!iso) return '-';
     var partes = iso.split('-');
     return partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : iso;
   }
 
   function formatarDataHora(iso) {
-    if (!iso) return '—';
+    if (!iso) return '-';
     var data = new Date(iso);
     if (Number.isNaN(data.getTime())) return iso;
     return data.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -189,7 +189,7 @@
         resultadoPrazo.hidden = false;
         var titulo = el('p', 'Prazo para comunicar à ANPD e aos titulares:');
         var limite = el('p', formatarData(prazo.dataLimite), 'prazo-limite');
-        var status = el('p', ROTULO_PRAZO[prazo.status] + ' — ' + prazo.diasUteis + ' dias úteis contados de ' + formatarData(prazo.dataConhecimento) + '.', 'prazo-status ' + (prazo.status === 'vencido' ? 'vencido' : prazo.status === 'vence_hoje' ? 'hoje' : 'ok'));
+        var status = el('p', ROTULO_PRAZO[prazo.status] + ', ' + prazo.diasUteis + ' dias úteis contados de ' + formatarData(prazo.dataConhecimento) + '.', 'prazo-status ' + (prazo.status === 'vencido' ? 'vencido' : prazo.status === 'vence_hoje' ? 'hoje' : 'ok'));
         var complemento = el('p', 'Complementação fundamentada: até ' + formatarData(prazo.dataLimiteComplementacao) + ' (20 dias úteis).');
         resultadoPrazo.appendChild(titulo);
         resultadoPrazo.appendChild(limite);
@@ -278,7 +278,7 @@
     }
     chamarApi('POST', '/api/v1/incidentes', corpo)
       .then(function (criado) {
-        mostrarOk(resultadoIncidente, 'Incidente registrado. Protocolo interno ' + criado.protocolo + ' — prazo para comunicar: ' + formatarData(criado.dataLimite) + '. Veja o detalhe na aba Incidentes.');
+        mostrarOk(resultadoIncidente, 'Incidente registrado. Protocolo interno ' + criado.protocolo + ', prazo para comunicar: ' + formatarData(criado.dataLimite) + '. Veja o detalhe na aba Incidentes.');
         formIncidente.reset();
         trocarAba('incidentes');
         abrirDetalhe(criado.id);
@@ -374,11 +374,11 @@
     limpar(detalheIncidente);
     detalheIncidente.hidden = false;
     var caixa = el('div', null, 'detalhe');
-    caixa.appendChild(el('h3', inc.protocolo + ' — ' + inc.titulo));
+    caixa.appendChild(el('h3', inc.protocolo + ', ' + inc.titulo));
     caixa.appendChild(el('p', 'Conhecimento: ' + formatarData(inc.dataConhecimento) + ' · Prazo (' + (inc.prazo.diasUteis || 3) + ' dias úteis): ' + formatarData(inc.dataLimite) + ' · ' + ROTULO_PRAZO[inc.prazo.status] + (inc.protocoloAnpd ? ' · Protocolo ANPD: ' + inc.protocoloAnpd : ''), 'meta'));
     caixa.appendChild(etiqueta(ROTULO_STATUS[inc.status] || inc.status, inc.status));
 
-    var hCheck = el('h4', 'Checklist — 12 itens do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024');
+    var hCheck = el('h4', 'Checklist: 12 itens do art. 6º, § 2º, da Res. CD/ANPD nº 15/2024');
     caixa.appendChild(hCheck);
     caixa.appendChild(el('p', checklist.completo
       ? 'Checklist completo (' + checklist.presentes + '/' + checklist.obrigatorios + ' itens obrigatórios). A comunicação pode ser protocolada.'
@@ -386,7 +386,7 @@
     var lista = el('ul', null, 'checklist');
     checklist.itens.forEach(function (item) {
       var li = document.createElement('li');
-      var marca = item.presente ? el('span', '✓ ', 'sim') : item.obrigatorio ? el('span', '✗ ', 'nao') : el('span', '— ', 'na');
+      var marca = item.presente ? el('span', '✓ ', 'sim') : item.obrigatorio ? el('span', '✗ ', 'nao') : el('span', '- ', 'na');
       li.appendChild(marca);
       li.appendChild(document.createTextNode(item.titulo + ' '));
       li.appendChild(el('span', item.detalhe, 'detalhe-item'));
@@ -487,7 +487,7 @@
       campoArquivo.type = 'file';
       campoArquivo.id = 'input-evidencia';
       campoArquivo.required = true;
-      var rotuloArquivo = el('label', 'Arquivo de evidência (PDF, PNG, JPEG ou texto — máx. 5 MB)');
+      var rotuloArquivo = el('label', 'Arquivo de evidência (PDF, PNG, JPEG ou texto, máx. 5 MB)');
       rotuloArquivo.setAttribute('for', 'input-evidencia');
       var campoDesc = document.createElement('input');
       campoDesc.type = 'text';
@@ -530,7 +530,7 @@
             });
           })
           .then(function (ev) {
-            mostrarOk(resultadoEv, 'Evidência registrada — SHA-256 ' + ev.sha256.slice(0, 16) + '…');
+            mostrarOk(resultadoEv, 'Evidência registrada, SHA-256 ' + ev.sha256.slice(0, 16) + '…');
             abrirDetalhe(inc.id);
           })
           .catch(function (erro) { mostrarErro(resultadoEv, erro); });
@@ -547,7 +547,7 @@
       botao.addEventListener('click', function () {
         var corpo = { status: proximo };
         if (proximo === 'comunicado_anpd') {
-          var protocolo = window.prompt('Protocolo da comunicação na ANPD (opcional — deixe em branco se ainda não tiver):');
+          var protocolo = window.prompt('Protocolo da comunicação na ANPD (opcional, deixe em branco se ainda não tiver):');
           if (protocolo === null) return;
           if (protocolo.trim()) corpo.protocoloAnpd = protocolo.trim();
         }
@@ -583,7 +583,7 @@
           var linha = document.createElement('tr');
           linha.appendChild(el('td', formatarDataHora(reg.criadoEm)));
           linha.appendChild(el('td', reg.acao));
-          linha.appendChild(el('td', reg.detalhe || '—'));
+          linha.appendChild(el('td', reg.detalhe || '-'));
           linha.appendChild(el('td', reg.hash.slice(0, 16) + '…'));
           tabelaAuditoria.appendChild(linha);
         });
@@ -600,9 +600,9 @@
     chamarApi('GET', '/api/v1/auditoria/verificar')
       .then(function (resposta) {
         if (resposta.integra) {
-          mostrarOk(resultadoCadeia, 'Cadeia de hash íntegra — ' + resposta.total + ' registro(s) verificados, nenhuma alteração detectada.');
+          mostrarOk(resultadoCadeia, 'Cadeia de hash íntegra, ' + resposta.total + ' registro(s) verificados, nenhuma alteração detectada.');
         } else {
-          mostrarErro(resultadoCadeia, { mensagem: 'Cadeia de hash QUEBRADA no registro nº ' + resposta.primeiraQuebra + ' — a trilha foi alterada.' });
+          mostrarErro(resultadoCadeia, { mensagem: 'Cadeia de hash QUEBRADA no registro nº ' + resposta.primeiraQuebra + ', a trilha foi alterada.' });
         }
       })
       .catch(function (erro) { mostrarErro(resultadoCadeia, erro); });

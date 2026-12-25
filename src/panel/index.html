@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>comunica-anpd — Comunicação de incidente à ANPD em 3 dias úteis</title>
+<title>comunica-anpd: Comunicação de incidente à ANPD em 3 dias úteis</title>
 <meta name="description" content="Monta a comunicação de incidente de segurança à ANPD (LGPD art. 48, Resolução CD/ANPD nº 15/2024): campos obrigatórios, prazo de 3 dias úteis com feriados nacionais, modelo de comunicação ao titular e registro de evidências com hash. Tudo local.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -24,7 +24,7 @@
       </span>
       <div>
         <h1>comunica-anpd</h1>
-        <p>Comunicação de incidente à ANPD — LGPD art. 48</p>
+        <p>Comunicação de incidente à ANPD: LGPD art. 48</p>
       </div>
     </div>
     <nav class="topo-links" aria-label="Links úteis">
@@ -55,12 +55,12 @@
   <section class="hero" aria-labelledby="hero-titulo">
     <div class="hero-texto">
       <h2 id="hero-titulo">O incidente aconteceu. O relógio já está correndo.</h2>
-      <p>A LGPD (art. 48) e a Resolução CD/ANPD nº 15/2024 exigem comunicar à ANPD — e aos titulares — o incidente que possa causar risco ou dano relevante, em <strong>3 dias úteis</strong> contados do conhecimento (6 para agente de pequeno porte). Aqui você monta a comunicação com os 12 itens obrigatórios, calcula o prazo com os feriados nacionais e registra as evidências com hash — tudo local, sem enviar dado nenhum.</p>
+      <p>A LGPD (art. 48) e a Resolução CD/ANPD nº 15/2024 exigem comunicar à ANPD, e aos titulares, o incidente que possa causar risco ou dano relevante, em <strong>3 dias úteis</strong> contados do conhecimento (6 para agente de pequeno porte). Aqui você monta a comunicação com os 12 itens obrigatórios, calcula o prazo com os feriados nacionais e registra as evidências com hash, tudo local, sem enviar dado nenhum.</p>
       <ul class="hero-lista">
-        <li><strong>Prazo certo</strong> — dias úteis, feriados nacionais e ponto facultativo tratados</li>
-        <li><strong>Checklist oficial</strong> — os 12 itens do art. 6º, § 2º, da Res. 15/2024</li>
-        <li><strong>Texto pronto</strong> — comunicação à ANPD e modelo ao titular em linguagem simples</li>
-        <li><strong>Prova guardada</strong> — evidências com SHA-256 e trilha de auditoria com cadeia de hash</li>
+        <li><strong>Prazo certo</strong>: dias úteis, feriados nacionais e ponto facultativo tratados</li>
+        <li><strong>Checklist oficial</strong>: os 12 itens do art. 6º, § 2º, da Res. 15/2024</li>
+        <li><strong>Texto pronto</strong>: comunicação à ANPD e modelo ao titular em linguagem simples</li>
+        <li><strong>Prova guardada</strong>: evidências com SHA-256 e trilha de auditoria com cadeia de hash</li>
       </ul>
     </div>
     <div class="hero-cartao" aria-labelledby="prazo-titulo">
@@ -118,14 +118,14 @@
         </div>
         <div class="campo">
           <label for="campo-descricao">Descrição do incidente <span class="obrigatorio">*</span></label>
-          <textarea id="campo-descricao" rows="4" maxlength="10000" placeholder="O que aconteceu, como foi descoberto, o que foi afetado. Não inclua nomes, CPFs ou e-mails de titulares — só o necessário para a comunicação." required></textarea>
-          <p class="campo-ajuda">Não digite dados que identifiquem titulares (nomes, CPF, e-mail). A descrição vai para a comunicação — só o necessário, pelo princípio da necessidade (LGPD, art. 6º, III).</p>
+          <textarea id="campo-descricao" rows="4" maxlength="10000" placeholder="O que aconteceu, como foi descoberto, o que foi afetado. Não inclua nomes, CPFs ou e-mails de titulares, só o necessário para a comunicação." required></textarea>
+          <p class="campo-ajuda">Não digite dados que identifiquem titulares (nomes, CPF, e-mail). A descrição vai para a comunicação, só o necessário, pelo princípio da necessidade (LGPD, art. 6º, III).</p>
         </div>
       </fieldset>
 
       <fieldset>
         <legend>Dados e titulares afetados</legend>
-        <p class="campo-ajuda">Marque as categorias de dados afetados. Os números são aproximados — o que a ANPD pede é a ordem de grandeza, não a lista de pessoas.</p>
+        <p class="campo-ajuda">Marque as categorias de dados afetados. Os números são aproximados, o que a ANPD pede é a ordem de grandeza, não a lista de pessoas.</p>
         <div class="categorias" id="campo-categorias"></div>
         <div class="grade-cinco">
           <div class="campo">
@@ -153,8 +153,8 @@
           <label for="campo-risco">Avaliação de risco relevante (art. 5º)</label>
           <select id="campo-risco">
             <option value="">Não avaliada ainda</option>
-            <option value="sim">Sim — comunicação obrigatória</option>
-            <option value="nao">Não — critérios do art. 5º não caracterizados</option>
+            <option value="sim">Sim: comunicação obrigatória</option>
+            <option value="nao">Não: critérios do art. 5º não caracterizados</option>
           </select>
         </div>
       </fieldset>
@@ -228,7 +228,7 @@
 
       <div class="acoes">
         <button class="botao primario" type="submit" id="botao-criar">Registrar incidente</button>
-        <p class="aviso">Os dados ficam só neste servidor local (SQLite). Nada é enviado para a ANPD nem para nenhum outro lugar — o envio ao SEI é feito pelo encarregado, com o texto gerado aqui.</p>
+        <p class="aviso">Os dados ficam só neste servidor local (SQLite). Nada é enviado para a ANPD nem para nenhum outro lugar, o envio ao SEI é feito pelo encarregado, com o texto gerado aqui.</p>
       </div>
       <div class="resultado" id="resultado-incidente" hidden></div>
     </form>
@@ -259,7 +259,7 @@
         <button class="botao secundario pequeno" type="button" id="botao-atualizar-auditoria">Atualizar</button>
       </div>
     </div>
-    <p class="auditoria-descricao">Cada criação, alteração, transição e evidência fica registrada aqui, só de acréscimo, com cadeia de hash SHA-256 — qualquer alteração na trilha quebra a cadeia. O registro do incidente deve ser mantido por pelo menos 5 anos (Res. CD/ANPD nº 15/2024).</p>
+    <p class="auditoria-descricao">Cada criação, alteração, transição e evidência fica registrada aqui, só de acréscimo, com cadeia de hash SHA-256, qualquer alteração na trilha quebra a cadeia. O registro do incidente deve ser mantido por pelo menos 5 anos (Res. CD/ANPD nº 15/2024).</p>
     <p class="resultado" id="resultado-cadeia" hidden></p>
     <div class="tabela-rolagem">
       <table class="tabela">
@@ -276,18 +276,18 @@
   <section class="limites" aria-labelledby="limites-titulo">
     <h2 id="limites-titulo">Limites honestos desta v1</h2>
     <ul>
-      <li><strong>Não protocola nada.</strong> O envio à ANPD é feito pelo encarregado no formulário eletrônico oficial, por peticionamento no SEI. Esta ferramenta prepara o conteúdo — o protocolo é do encarregado.</li>
+      <li><strong>Não protocola nada.</strong> O envio à ANPD é feito pelo encarregado no formulário eletrônico oficial, por peticionamento no SEI. Esta ferramenta prepara o conteúdo, o protocolo é do encarregado.</li>
       <li><strong>Não é parecer jurídico.</strong> O checklist segue o art. 6º, § 2º, da Res. CD/ANPD nº 15/2024, mas cada caso concreto precisa do encarregado e, se necessário, de advogado.</li>
       <li><strong>Feriados nacionais.</strong> O cálculo usa os feriados nacionais (fixos e móveis) e o Corpus Christi como ponto facultativo. Feriados estaduais/municipais entram como dias extras na API.</li>
       <li><strong>Autenticação obrigatória.</strong> Toda rota com dado exige token Bearer de operador (<code>API_TOKENS</code>): leitor lê, operador escreve, admin vê a auditoria. Produção sem token não sobe. Mesmo assim, exponha só atrás de HTTPS/reverse proxy.</li>
-      <li><strong>Dados locais.</strong> Tudo fica no SQLite deste servidor. Faça backup do diretório <code>data/</code> — o registro deve ser mantido por pelo menos 5 anos.</li>
+      <li><strong>Dados locais.</strong> Tudo fica no SQLite deste servidor. Faça backup do diretório <code>data/</code>, o registro deve ser mantido por pelo menos 5 anos.</li>
     </ul>
   </section>
   </div>
 </main>
 
 <footer class="rodape">
-  <p><strong>comunica-anpd</strong> · Comunicação de incidente à ANPD — LGPD art. 48, Res. CD/ANPD nº 15/2024 · MIT · Feito para rodar local, sem conta e sem nuvem.</p>
+  <p><strong>comunica-anpd</strong> · Comunicação de incidente à ANPD: LGPD art. 48, Res. CD/ANPD nº 15/2024 · MIT · Feito para rodar local, sem conta e sem nuvem.</p>
   <p>Em 2026 a ANPD já recebeu 971 avisos de incidente, contra 395 em 2025. O prazo de 3 dias úteis não espera ninguém.</p>
 </footer>
 
