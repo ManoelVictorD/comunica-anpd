@@ -125,3 +125,22 @@ erro/vazio/carregando mantidos e exercitados pela suíte.
 - release.yml: removido o fallback com sobrescrita de artefato
   publicado; release existente faz o workflow falhar.
 - ESP-17: gate Knip 6.57.0 no CI (npm run knip apos npm ci e lint), knip.json com entry de scripts, testes, fuzz, demo e painel; baseline 2026-12-22 achou 9 exports mortos (errorHandler sem nenhum uso removido, pois o handler vigente e o inline em src/routes/api.ts; 8 exports sem uso externo viraram internos); excecoes nomeadas: eslint e tsx sao ferramentas de CLI sem import no codigo.
+
+## Passada ESP-08 a ESP-14 de 2026-12-26 (baseline A179)
+
+Revisão por tipo de mudança (ESP-12, SSDF PW.7): regra de prazo,
+checklist ou modelo de comunicação pede leitura humana contra a
+Resolução CD/ANPD nº 15/2024 e teste de domínio; rota ou autenticação
+pede leitura da diferença e teste adversarial; dependência pede
+auditoria e dependency-review. Automatizado no CI deste repo:
+eslint, knip, typecheck, cobertura vitest, Semgrep, CodeQL, gitleaks,
+Trivy, scorecard, ZAP e SBOM CycloneDX. Triagem desta passada:
+orçamento de erro sem consequência declarada, corrigido; CORS da API
+sem teste, criado; registro do art. 37 sem nomear SQLite, evidências
+e papéis de token, criado no PRIVACY.md.
+
+Vereditos: ESP-08 N/A, serviço web Fastify, sem desktop Electron.
+ESP-09 N/A, sem firmware nem dispositivo. ESP-10 PASSA, consequência
+em docs/SLO.md. ESP-11 PASSA, teste de CORS novo. ESP-12 PASSA,
+decisão acima. ESP-13 PASSA, registro no PRIVACY.md. ESP-14 PASSA,
+teste de transição do incidente cobrindo 8 de 8 transições válidas.
