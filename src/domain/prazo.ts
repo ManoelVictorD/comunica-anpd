@@ -123,7 +123,7 @@ export function calcularPrazo(entrada: EntradaPrazo): ResultadoPrazo {
 
   // Dias úteis restantes: conta de hoje até o limite (exclusive hoje,
   // inclusive o limite) — negativo quando o limite já passou.
-  let diasRestantes = 0;
+  let diasRestantes: number;
   let status: StatusPrazo;
   if (hoje) {
     if (iso(hoje) === limite.dataLimite) {
